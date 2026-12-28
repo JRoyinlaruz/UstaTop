@@ -3,8 +3,8 @@
 
 /* =====================================
    USTATOP — OHANGARAN
-   VERSION 1.2
-   SUPABASE REAL MASTERS
+   VERSION 1.3
+   SUPABASE REAL MASTERS + EMAIL
 ===================================== */
 
 document.addEventListener("DOMContentLoaded", async () => {
@@ -525,6 +525,18 @@ document.addEventListener("DOMContentLoaded", async () => {
                         style="${inputStyle()}">
 
                     <label style="display:block;margin-top:14px;">
+                        Email
+                    </label>
+
+                    <input name="email"
+                        type="email"
+                        required
+                        maxlength="254"
+                        autocomplete="email"
+                        placeholder="example@gmail.com"
+                        style="${inputStyle()}">
+
+                    <label style="display:block;margin-top:14px;">
                         Номер телефона
                     </label>
 
@@ -710,6 +722,11 @@ document.addEventListener("DOMContentLoaded", async () => {
         const fullName =
             String(formData.get("full_name") || "").trim();
 
+        const email =
+            String(formData.get("email") || "")
+                .trim()
+                .toLowerCase();
+
         const phone =
             String(formData.get("phone") || "").trim();
 
@@ -737,6 +754,17 @@ document.addEventListener("DOMContentLoaded", async () => {
 
             message.textContent =
                 "Выбери правильную категорию.";
+
+            return;
+        }
+
+        const emailPattern =
+            /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+        if (!emailPattern.test(email)) {
+
+            message.textContent =
+                "Введи правильный Email.";
 
             return;
         }
@@ -771,6 +799,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         const application = {
             full_name: fullName,
+            email: email,
             phone: phone,
             city: "Ахангаран",
             category: category,
@@ -909,7 +938,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     ===================================== */
 
     console.log(
-        "%c USTATOP v1.2 ",
+        "%c USTATOP v1.3 ",
         "background:#3986ff;color:white;font-size:16px;font-weight:bold;padding:8px;"
     );
 
