@@ -3,7 +3,7 @@
 // USTATOP — SUPABASE CONNECTION
 // =====================================
 
-const SUPABASE_URL = "https://hvxnyxifktekuyulrjze.supabase.co/rest/v1/";
+const SUPABASE_URL = "const SUPABASE_URL = "https://hvxnyxifktekuyulrjze.supabase.co";";
 const SUPABASE_KEY = "sb_publishable_Qhv_6EpwYHY2n3eD0xxlmA_Q_FfyJtv";
 
 window.USTATOP = window.USTATOP || {};
