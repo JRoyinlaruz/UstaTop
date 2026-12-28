@@ -1,12 +1,11 @@
-
 "use strict";
 
 /* =====================================
    USTATOP — OHANGARAN
-   VERSION 1.6
+   VERSION 1.7
    RU / UZ LANGUAGE + SUPABASE
    MASTERS + SEARCH + REVIEWS
-   REGISTRATION
+   REGISTRATION + CLIENT ORDERS + MAP
 ===================================== */
 
 document.addEventListener("DOMContentLoaded", async () => {
@@ -31,6 +30,12 @@ document.addEventListener("DOMContentLoaded", async () => {
     let toastTimer;
     let allMasters = [];
     let currentLanguage = "ru";
+
+    // ORDER SYSTEM
+    let selectedMasterForOrder = null;
+    let orderMap = null;
+    let orderMarker = null;
+    let orderCoordinates = null;
 
     const categories = [
         "Электрика",
@@ -188,7 +193,29 @@ document.addEventListener("DOMContentLoaded", async () => {
             close: "Закрыть",
             login_later: "Вход в аккаунт добавим отдельным обновлением.",
             database_not_connected: "Supabase не подключён.",
-            loading_error: "Ошибка загрузки мастеров."
+            loading_error: "Ошибка загрузки мастеров.",
+
+            // CLIENT ORDERS
+            order_button: "Заказать услугу",
+            order_title: "Оформление заказа",
+            order_name: "Ваше имя",
+            order_phone: "Ваш телефон",
+            order_address: "Адрес выполнения работы",
+            order_description: "Что необходимо сделать?",
+            order_map: "Укажите место на карте",
+            order_map_hint: "Нажмите на карту или передвиньте метку.",
+            order_submit: "Отправить заказ",
+            order_sending: "Отправляем заказ...",
+            order_success: "Заказ успешно отправлен! Мастер получил вашу заявку.",
+            order_error: "Не удалось отправить заказ: ",
+            order_name_error: "Введите имя от 2 до 80 символов.",
+            order_phone_error: "Проверьте номер телефона.",
+            order_address_error: "Укажите адрес.",
+            order_description_error: "Опишите работу (от 5 до 1500 символов).",
+            order_location_error: "Обязательно укажите точку на карте.",
+            order_master_error: "Мастер не найден.",
+            order_select_master: "Выбранный мастер",
+            order_close: "Закрыть"
         },
 
         uz: {
@@ -332,7 +359,29 @@ document.addEventListener("DOMContentLoaded", async () => {
             close: "Yopish",
             login_later: "Akkauntga kirish keyingi yangilanishda qo‘shiladi.",
             database_not_connected: "Supabase ulanmagan.",
-            loading_error: "Ustalarni yuklashda xatolik."
+            loading_error: "Ustalarni yuklashda xatolik.",
+
+            // CLIENT ORDERS
+            order_button: "Xizmatga buyurtma berish",
+            order_title: "Buyurtmani rasmiylashtirish",
+            order_name: "Ismingiz",
+            order_phone: "Telefon raqamingiz",
+            order_address: "Ish bajariladigan manzil",
+            order_description: "Qanday ish bajarilishi kerak?",
+            order_map: "Xaritada joyni belgilang",
+            order_map_hint: "Xaritani bosing yoki belgini suring.",
+            order_submit: "Buyurtmani yuborish",
+            order_sending: "Buyurtma yuborilmoqda...",
+            order_success: "Buyurtma muvaffaqiyatli yuborildi!",
+            order_error: "Buyurtmani yuborib bo‘lmadi: ",
+            order_name_error: "Ism 2 dan 80 tagacha belgidan iborat bo‘lishi kerak.",
+            order_phone_error: "Telefon raqamini tekshiring.",
+            order_address_error: "Manzilni kiriting.",
+            order_description_error: "Ishni 5 dan 1500 tagacha belgida tasvirlang.",
+            order_location_error: "Xaritada joyni albatta belgilang.",
+            order_master_error: "Usta topilmadi.",
+            order_select_master: "Tanlangan usta",
+            order_close: "Yopish"
         }
     };
 
@@ -480,6 +529,8 @@ document.addEventListener("DOMContentLoaded", async () => {
                 submit.textContent = t("submit_application");
             }
         }
+
+        updateOrderLanguage();
     }
 
     /* =====================================
@@ -763,6 +814,34 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         contactArea.replaceChildren();
 
+        // ORDER BUTTON
+        const orderButton = createElement(
+            "button",
+            t("order_button"),
+            `
+                display:block;
+                width:100%;
+                box-sizing:border-box;
+                padding:14px;
+                margin-bottom:12px;
+                border:0;
+                border-radius:10px;
+                background:linear-gradient(135deg,#3986ff,#16b9df);
+                color:white;
+                font-weight:700;
+                font-size:14px;
+                cursor:pointer;
+            `
+        );
+
+        orderButton.type = "button";
+
+        orderButton.addEventListener("click", () => {
+            openOrderModal(master);
+        });
+
+        contactArea.appendChild(orderButton);
+
         const phone = String(master.phone || "").trim();
 
         if (phone) {
@@ -816,1109 +895,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
     /* =====================================
-       CLOSE MASTER DETAILS
+       CLIENT ORDER MODAL
+       Продолжение — во второй части
     ===================================== */
-
-    function closeDetailsModal() {
-
-        const modal = document.getElementById("ustaDetailsModal");
-
-        if (modal) modal.style.display = "none";
-
-        document.body.style.overflow = "";
-    }
-
-    document.addEventListener("keydown", event => {
-
-        if (event.key === "Escape") {
-            closeDetailsModal();
-            closeRegistrationModal();
-        }
-
-    });
-
-    /* =====================================
-       REVIEWS — STARS
-    ===================================== */
-
-    function createStars(rating) {
-
-        const value = Math.max(0, Math.min(5, Number(rating) || 0));
-
-        return "★".repeat(value) + "☆".repeat(5 - value);
-    }
-
-    /* =====================================
-       REVIEWS — LOAD
-    ===================================== */
-
-    async function loadReviews(master) {
-
-        const area = document.getElementById("ustaReviewsArea");
-
-        if (!area) return;
-
-        area.replaceChildren();
-
-        const heading = createElement(
-            "h3",
-            t("reviews"),
-            "font-size:18px;margin:0 0 14px;"
-        );
-
-        area.appendChild(heading);
-
-        if (!client || !master.id) {
-            area.appendChild(createElement(
-                "p",
-                t("reviews_unavailable"),
-                "color:#aabbd1;font-size:13px;"
-            ));
-            return;
-        }
-
-        area.appendChild(createElement(
-            "p",
-            t("loading_reviews"),
-            "color:#91a8c4;font-size:13px;"
-        ));
-
-        try {
-
-            const { data, error } = await client
-                .from("master_reviews")
-                .select(`
-                    id,
-                    reviewer_name,
-                    rating,
-                    comment,
-                    created_at
-                `)
-                .eq("master_id", master.id)
-                .eq("status", "approved")
-                .order("created_at", { ascending: false });
-
-            if (error) throw error;
-
-            area.replaceChildren();
-            area.appendChild(heading);
-
-            const reviews = Array.isArray(data) ? data : [];
-            const total = reviews.length;
-
-            const average = total
-                ? reviews.reduce((sum, review) => sum + Number(review.rating), 0) / total
-                : 0;
-
-            const ratingBox = createElement("div", "", `
-                display:flex;
-                align-items:center;
-                gap:12px;
-                padding:14px;
-                margin-bottom:18px;
-                background:#0b1729;
-                border:1px solid #24364f;
-                border-radius:12px;
-            `);
-
-            const ratingNumber = createElement(
-                "div",
-                total ? average.toFixed(1) : "—",
-                "font-size:28px;font-weight:800;color:#fff;"
-            );
-
-            const ratingInfo = createElement("div", "", `
-                display:flex;
-                flex-direction:column;
-                gap:4px;
-            `);
-
-            const ratingStars = createElement(
-                "div",
-                total ? createStars(Math.round(average)) : "☆☆☆☆☆",
-                "color:#ffc44d;font-size:19px;letter-spacing:2px;"
-            );
-
-            const ratingCount = createElement(
-                "div",
-                total ? `${total} ${t("approved_reviews")}` : t("no_reviews"),
-                "color:#91a8c4;font-size:12px;"
-            );
-
-            ratingInfo.append(ratingStars, ratingCount);
-            ratingBox.append(ratingNumber, ratingInfo);
-            area.appendChild(ratingBox);
-
-            if (total === 0) {
-
-                area.appendChild(createElement(
-                    "p",
-                    t("first_review"),
-                    "color:#aabbd1;font-size:13px;line-height:1.6;margin-bottom:18px;"
-                ));
-
-            } else {
-
-                const list = createElement("div", "", `
-                    display:flex;
-                    flex-direction:column;
-                    gap:12px;
-                    margin-bottom:22px;
-                `);
-
-                reviews.forEach(review => {
-
-                    const card = createElement("div", "", `
-                        padding:14px;
-                        background:#0b1729;
-                        border:1px solid #24364f;
-                        border-radius:12px;
-                    `);
-
-                    const top = createElement("div", "", `
-                        display:flex;
-                        justify-content:space-between;
-                        align-items:flex-start;
-                        gap:10px;
-                        flex-wrap:wrap;
-                        margin-bottom:7px;
-                    `);
-
-                    const reviewer = createElement(
-                        "strong",
-                        review.reviewer_name || t("visitor"),
-                        "font-size:14px;overflow-wrap:anywhere;"
-                    );
-
-                    const stars = createElement(
-                        "span",
-                        createStars(review.rating),
-                        "color:#ffc44d;letter-spacing:1px;font-size:14px;"
-                    );
-
-                    const comment = createElement(
-                        "p",
-                        review.comment || "",
-                        `
-                            color:#bdcce0;
-                            font-size:13px;
-                            line-height:1.6;
-                            white-space:pre-wrap;
-                            overflow-wrap:anywhere;
-                            margin:8px 0;
-                        `
-                    );
-
-                    const date = createElement(
-                        "div",
-                        formatReviewDate(review.created_at),
-                        "color:#7188a5;font-size:11px;"
-                    );
-
-                    top.append(reviewer, stars);
-                    card.append(top, comment, date);
-                    list.appendChild(card);
-                });
-
-                area.appendChild(list);
-            }
-
-            createReviewForm(master, area);
-
-        } catch (error) {
-
-            console.error("USTATOP LOAD REVIEWS ERROR:", error.message);
-
-            area.replaceChildren();
-            area.appendChild(heading);
-
-            area.appendChild(createElement(
-                "p",
-                t("review_error"),
-                "color:#ff8585;font-size:13px;"
-            ));
-        }
-    }
-
-    /* =====================================
-       REVIEWS — FORM
-    ===================================== */
-
-    function createReviewForm(master, area) {
-
-        const formBox = createElement("div", "", `
-            padding:16px;
-            background:#0b1729;
-            border:1px solid #24364f;
-            border-radius:13px;
-        `);
-
-        const formHeading = createElement(
-            "h4",
-            t("leave_review"),
-            "font-size:16px;margin:0 0 14px;"
-        );
-
-        const form = document.createElement("form");
-        form.id = "ustaReviewForm";
-
-        const nameLabel = createElement(
-            "label",
-            t("your_name"),
-            "display:block;color:#bdcce0;font-size:13px;margin-bottom:7px;"
-        );
-
-        const nameInput = document.createElement("input");
-        nameInput.type = "text";
-        nameInput.name = "reviewer_name";
-        nameInput.required = true;
-        nameInput.minLength = 2;
-        nameInput.maxLength = 80;
-        nameInput.placeholder = t("name_placeholder");
-
-        nameInput.style.cssText = inputStyle();
-
-        const ratingLabel = createElement(
-            "label",
-            t("master_rating"),
-            "display:block;color:#bdcce0;font-size:13px;margin-bottom:7px;"
-        );
-
-        const ratingSelect = document.createElement("select");
-        ratingSelect.name = "rating";
-        ratingSelect.required = true;
-        ratingSelect.style.cssText = inputStyle();
-
-        const ratingOptions = [
-            ["", t("choose_rating")],
-            ["5", "★★★★★ — " + t("excellent")],
-            ["4", "★★★★☆ — " + t("good")],
-            ["3", "★★★☆☆ — " + t("normal")],
-            ["2", "★★☆☆☆ — " + t("bad")],
-            ["1", "★☆☆☆☆ — " + t("very_bad")]
-        ];
-
-        ratingOptions.forEach(([value, label]) => {
-            const option = document.createElement("option");
-            option.value = value;
-            option.textContent = label;
-            ratingSelect.appendChild(option);
-        });
-
-        const commentLabel = createElement(
-            "label",
-            t("your_comment"),
-            "display:block;color:#bdcce0;font-size:13px;margin-bottom:7px;"
-        );
-
-        const commentInput = document.createElement("textarea");
-        commentInput.name = "comment";
-        commentInput.required = true;
-        commentInput.minLength = 5;
-        commentInput.maxLength = 1000;
-        commentInput.rows = 4;
-        commentInput.placeholder = t("comment_placeholder");
-        commentInput.style.cssText = inputStyle() + "resize:vertical;";
-
-        const submitButton = createElement(
-            "button",
-            t("send_review"),
-            `
-                width:100%;
-                padding:13px;
-                border:0;
-                border-radius:9px;
-                background:#3986ff;
-                color:#fff;
-                font-weight:700;
-                font-size:14px;
-                cursor:pointer;
-            `
-        );
-
-        submitButton.type = "submit";
-
-        const message = createElement(
-            "p",
-            "",
-            "font-size:12px;line-height:1.5;margin:12px 0 0;color:#aabbd1;"
-        );
-
-        message.setAttribute("role", "status");
-
-        const note = createElement(
-            "p",
-            t("review_note"),
-            "color:#7188a5;font-size:11px;line-height:1.5;margin:12px 0 0;"
-        );
-
-        form.append(
-            nameLabel,
-            nameInput,
-            ratingLabel,
-            ratingSelect,
-            commentLabel,
-            commentInput,
-            submitButton,
-            message,
-            note
-        );
-
-        formBox.append(formHeading, form);
-        area.appendChild(formBox);
-
-        form.addEventListener("submit", async event => {
-
-            event.preventDefault();
-
-            if (!client) {
-                message.textContent = t("review_connection_error");
-                return;
-            }
-
-            const reviewerName = nameInput.value.trim();
-            const rating = Number(ratingSelect.value);
-            const comment = commentInput.value.trim();
-
-            if (reviewerName.length < 2 || reviewerName.length > 80) {
-                message.textContent = t("review_name_error");
-                return;
-            }
-
-            if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
-                message.textContent = t("review_rating_error");
-                return;
-            }
-
-            if (comment.length < 5 || comment.length > 1000) {
-                message.textContent = t("review_comment_error");
-                return;
-            }
-
-            submitButton.disabled = true;
-            submitButton.textContent = t("sending");
-            message.textContent = t("saving_review");
-
-            try {
-
-                const { error } = await client
-                    .from("master_reviews")
-                    .insert([{
-                        master_id: master.id,
-                        reviewer_name: reviewerName,
-                        rating: rating,
-                        comment: comment,
-                        status: "pending"
-                    }]);
-
-                if (error) throw error;
-
-                form.reset();
-
-                message.textContent = t("review_thanks");
-                message.style.color = "#64dfaa";
-
-                submitButton.textContent = t("review_sent");
-
-            } catch (error) {
-
-                console.error("USTATOP SUBMIT REVIEW ERROR:", error.message);
-
-                message.textContent = error.message;
-                message.style.color = "#ff8585";
-
-                submitButton.disabled = false;
-                submitButton.textContent = t("review_retry");
-            }
-        });
-    }
-
-    /* =====================================
-       INPUT STYLE
-    ===================================== */
-
-    function inputStyle() {
-        return `
-            display:block;
-            width:100%;
-            box-sizing:border-box;
-            padding:12px;
-            border:1px solid #344b69;
-            border-radius:9px;
-            background:#101d31;
-            color:#fff;
-            font-size:14px;
-            margin-bottom:14px;
-        `;
-    }
-
-    /* =====================================
-       CREATE MASTER CARD
-    ===================================== */
-
-    function createMasterCard(master) {
-
-        const card = document.createElement("article");
-        card.className = "master-card";
-        card.dataset.category = master.category || "";
-
-        card.style.cssText = `
-            display:flex;
-            flex-direction:column;
-            gap:12px;
-        `;
-
-        const header = document.createElement("div");
-        header.style.cssText = `
-            display:flex;
-            align-items:center;
-            gap:13px;
-        `;
-
-        const avatar = document.createElement("div");
-        avatar.textContent = String(master.full_name || "М").trim().charAt(0).toUpperCase();
-
-        avatar.style.cssText = `
-            width:48px;
-            height:48px;
-            min-width:48px;
-            display:flex;
-            align-items:center;
-            justify-content:center;
-            border-radius:14px;
-            background:linear-gradient(135deg,#3986ff,#16b9df);
-            color:white;
-            font-size:21px;
-            font-weight:800;
-        `;
-
-        const nameBlock = document.createElement("div");
-        const name = document.createElement("h3");
-
-        name.textContent = master.full_name || t("master");
-        name.style.cssText = "margin:0 0 5px;font-size:17px;";
-
-        const verified = document.createElement("span");
-        verified.textContent = t("verified");
-        verified.style.cssText = "color:#42c99a;font-size:12px;";
-
-        nameBlock.append(name, verified);
-        header.append(avatar, nameBlock);
-
-        const category = document.createElement("div");
-        category.textContent = master.category || t("services");
-
-        category.style.cssText = `
-            display:inline-block;
-            width:fit-content;
-            padding:6px 11px;
-            border-radius:20px;
-            background:rgba(57,134,255,.13);
-            color:#69aaff;
-            font-size:13px;
-        `;
-
-        const description = document.createElement("p");
-        description.textContent = master.description || t("no_description");
-
-        description.style.cssText = `
-            margin:0;
-            color:#aabbd1;
-            font-size:14px;
-            line-height:1.6;
-            overflow-wrap:anywhere;
-        `;
-
-        const details = document.createElement("div");
-        details.style.cssText = `
-            display:flex;
-            flex-wrap:wrap;
-            gap:12px;
-            color:#9aacc3;
-            font-size:13px;
-        `;
-
-        const city = document.createElement("span");
-        city.textContent = "📍 " + (master.city || "Ohangaron");
-
-        const experience = document.createElement("span");
-        experience.textContent =
-            t("experience") + ": " +
-            (Number(master.experience) || 0) + " " + t("years");
-
-        details.append(city, experience);
-
-        const contactButton = document.createElement("button");
-        contactButton.type = "button";
-        contactButton.textContent = t("details");
-
-        contactButton.style.cssText = `
-            padding:11px 15px;
-            border:0;
-            border-radius:9px;
-            background:#3986ff;
-            color:white;
-            font-weight:700;
-            cursor:pointer;
-        `;
-
-        contactButton.addEventListener("click", () => {
-            openDetailsModal(master);
-        });
-
-        card.append(header, category, description, details, contactButton);
-
-        return card;
-    }
-
-    /* =====================================
-       FILTER MASTERS
-    ===================================== */
-
-    function filterMasters() {
-
-        if (!masterGrid) return;
-
-        const query = normalize(searchInput ? searchInput.value : "");
-
-        const filtered = allMasters.filter(master => {
-
-            const category = normalize(master.category);
-
-            const matchesCategory =
-                activeCategory === "all" ||
-                category === normalize(activeCategory);
-
-            const searchableText = normalize([
-                master.full_name,
-                master.category,
-                master.description,
-                master.city
-            ].join(" "));
-
-            const matchesSearch = !query || searchableText.includes(query);
-
-            return matchesCategory && matchesSearch;
-        });
-
-        masterGrid.replaceChildren();
-
-        filtered.forEach(master => {
-            masterGrid.appendChild(createMasterCard(master));
-        });
-
-        if (resultsCount) {
-            resultsCount.textContent = `${t("found")}: ${filtered.length}`;
-        }
-
-        if (emptyState) {
-            emptyState.hidden = filtered.length !== 0;
-        }
-    }
-
-    /* =====================================
-       LOAD REAL MASTERS
-    ===================================== */
-
-    async function loadMasters() {
-
-        if (!masterGrid) return;
-
-        if (!client) {
-            masterGrid.textContent = t("database_error");
-            showToast(t("database_not_connected"));
-            return;
-        }
-
-        masterGrid.textContent = t("loading");
-
-        try {
-
-            const { data, error } = await client
-                .from("masters")
-                .select(`
-                    id,
-                    full_name,
-                    phone,
-                    city,
-                    category,
-                    description,
-                    experience,
-                    created_at
-                `)
-                .order("created_at", { ascending: false });
-
-            if (error) throw error;
-
-            allMasters = Array.isArray(data) ? data : [];
-
-            filterMasters();
-
-            console.log("USTATOP: Masters loaded:", allMasters.length);
-
-        } catch (error) {
-
-            console.error("USTATOP LOAD MASTERS ERROR:", error.message);
-
-            masterGrid.textContent = t("loading_error");
-            showToast(t("loading_error"));
-        }
-    }
-
-    /* =====================================
-       SEARCH
-    ===================================== */
-
-    function performSearch() {
-
-        activeCategory = "all";
-
-        document.querySelectorAll(".category-card").forEach(button => {
-            button.classList.remove("selected");
-        });
-
-        filterMasters();
-
-        document.getElementById("masters")?.scrollIntoView({
-            behavior: "smooth"
-        });
-    }
-
-    searchBtn?.addEventListener("click", performSearch);
-
-    searchInput?.addEventListener("keydown", event => {
-        if (event.key === "Enter") performSearch();
-    });
-
-    searchInput?.addEventListener("input", filterMasters);
-
-    /* =====================================
-       CATEGORY BUTTONS
-    ===================================== */
-
-    document.querySelectorAll(".category-card").forEach(button => {
-
-        button.addEventListener("click", () => {
-
-            activeCategory = button.dataset.category || "all";
-
-            document.querySelectorAll(".category-card").forEach(item => {
-                item.classList.remove("selected");
-            });
-
-            button.classList.add("selected");
-
-            if (searchInput) searchInput.value = "";
-
-            filterMasters();
-
-            document.getElementById("masters")?.scrollIntoView({
-                behavior: "smooth"
-            });
-        });
-    });
-
-    /* =====================================
-       RESET FILTER
-    ===================================== */
-
-    resetSearch?.addEventListener("click", () => {
-
-        activeCategory = "all";
-
-        if (searchInput) searchInput.value = "";
-
-        document.querySelectorAll(".category-card").forEach(button => {
-            button.classList.remove("selected");
-        });
-
-        filterMasters();
-
-        showToast(t("search_reset"));
-    });
-
-    /* =====================================
-       REGISTRATION MODAL
-    ===================================== */
-
-    function createRegistrationModal() {
-
-        if (document.getElementById("ustaRegistrationModal")) return;
-
-        const modal = document.createElement("div");
-        modal.id = "ustaRegistrationModal";
-
-        modal.style.cssText = `
-            position:fixed;
-            inset:0;
-            z-index:9999;
-            background:rgba(3,10,22,.86);
-            display:none;
-            align-items:center;
-            justify-content:center;
-            padding:18px;
-            overflow-y:auto;
-        `;
-
-        modal.innerHTML = `
-            <div style="
-                width:100%;
-                max-width:520px;
-                background:#101d31;
-                color:#fff;
-                border:1px solid #263d5d;
-                border-radius:18px;
-                padding:26px;
-                position:relative;
-                box-shadow:0 20px 70px rgba(0,0,0,.45);
-                margin:auto;
-            ">
-
-                <button id="ustaCloseModal"
-                    type="button"
-                    aria-label="Close"
-                    style="
-                        position:absolute;
-                        right:17px;
-                        top:14px;
-                        border:0;
-                        background:transparent;
-                        color:#fff;
-                        font-size:26px;
-                        cursor:pointer;
-                    ">×</button>
-
-                <span style="
-                    color:#49a5ff;
-                    font-size:12px;
-                    letter-spacing:2px;
-                ">USTATOP COMMUNITY</span>
-
-                <h2 data-registration-title style="margin:10px 0 6px;"></h2>
-
-                <p data-registration-description style="
-                    color:#aabbd1;
-                    font-size:14px;
-                    margin-bottom:22px;
-                "></p>
-
-                <form id="ustaRegistrationForm">
-
-                    <label>${t("full_name")}</label>
-
-                    <input name="full_name"
-                        required
-                        maxlength="100"
-                        autocomplete="name"
-                        placeholder="${t("full_name_placeholder")}"
-                        style="${inputStyle()}">
-
-                    <label style="display:block;margin-top:14px;">
-                        ${t("email")}
-                    </label>
-
-                    <input name="email"
-                        type="email"
-                        required
-                        maxlength="254"
-                        autocomplete="email"
-                        placeholder="example@gmail.com"
-                        style="${inputStyle()}">
-
-                    <label style="display:block;margin-top:14px;">
-                        ${t("phone_number")}
-                    </label>
-
-                    <input name="phone"
-                        type="tel"
-                        required
-                        maxlength="25"
-                        autocomplete="tel"
-                        placeholder="+998 90 123 45 67"
-                        style="${inputStyle()}">
-
-                    <label style="display:block;margin-top:14px;">
-                        ${t("category")}
-                    </label>
-
-                    <select name="category" required style="${inputStyle()}">
-                        <option value="">${t("choose_category")}</option>
-                        ${categories.map(category =>
-                            `<option value="${category}">${category}</option>`
-                        ).join("")}
-                    </select>
-
-                    <label style="display:block;margin-top:14px;">
-                        ${t("work_experience")}
-                    </label>
-
-                    <input name="experience"
-                        type="number"
-                        min="0"
-                        max="60"
-                        value="0"
-                        required
-                        style="${inputStyle()}">
-
-                    <label style="display:block;margin-top:14px;">
-                        ${t("service_description")}
-                    </label>
-
-                    <textarea name="description"
-                        required
-                        minlength="10"
-                        maxlength="1000"
-                        rows="4"
-                        placeholder="${t("service_placeholder")}"
-                        style="${inputStyle()}resize:vertical;"></textarea>
-
-                    <label style="
-                        display:flex;
-                        gap:10px;
-                        align-items:flex-start;
-                        margin:16px 0;
-                        color:#bdcce0;
-                        font-size:13px;
-                    ">
-
-                        <input type="checkbox"
-                            name="adult_confirmation"
-                            required
-                            style="margin-top:3px;">
-
-                        <span>${t("adult_confirmation")}</span>
-
-                    </label>
-
-                    <button id="ustaSubmitButton"
-                        type="submit"
-                        style="
-                            width:100%;
-                            padding:14px;
-                            border:0;
-                            border-radius:10px;
-                            background:#3986ff;
-                            color:white;
-                            font-size:15px;
-                            font-weight:700;
-                            cursor:pointer;
-                        ">
-                        ${t("submit_application")}
-                    </button>
-
-                    <p id="ustaFormMessage"
-                        role="status"
-                        style="
-                            margin-top:14px;
-                            font-size:13px;
-                            color:#aabbd1;
-                        "></p>
-
-                </form>
-            </div>
-        `;
-
-        document.body.appendChild(modal);
-
-        document.getElementById("ustaCloseModal")
-            .addEventListener("click", closeRegistrationModal);
-
-        modal.addEventListener("click", event => {
-            if (event.target === modal) closeRegistrationModal();
-        });
-
-        document.getElementById("ustaRegistrationForm")
-            .addEventListener("submit", submitRegistration);
-    }
-
-    /* =====================================
-       OPEN / CLOSE REGISTRATION
-    ===================================== */
-
-    function openRegistrationModal() {
-
-        createRegistrationModal();
-
-        const modal = document.getElementById("ustaRegistrationModal");
-
-        modal.style.display = "flex";
-        document.body.style.overflow = "hidden";
-
-        updateDynamicText();
-    }
-
-    function closeRegistrationModal() {
-
-        const modal = document.getElementById("ustaRegistrationModal");
-
-        if (modal) modal.style.display = "none";
-
-        document.body.style.overflow = "";
-    }
-
-    /* =====================================
-       SUBMIT REGISTRATION
-    ===================================== */
-
-    async function submitRegistration(event) {
-
-        event.preventDefault();
-
-        const form = event.currentTarget;
-        const message = document.getElementById("ustaFormMessage");
-        const submitButton = document.getElementById("ustaSubmitButton");
-
-        if (!client) {
-            message.textContent = t("supabase_error");
-            return;
-        }
-
-        const formData = new FormData(form);
-
-        const fullName = String(formData.get("full_name") || "").trim();
-        const email = String(formData.get("email") || "").trim().toLowerCase();
-        const phone = String(formData.get("phone") || "").trim();
-        const category = String(formData.get("category") || "");
-        const description = String(formData.get("description") || "").trim();
-        const experience = Number(formData.get("experience"));
-
-        const adultConfirmed =
-            formData.get("adult_confirmation") === "on";
-
-        if (!adultConfirmed) {
-            message.textContent = t("age_error");
-            return;
-        }
-
-        if (!categories.includes(category)) {
-            message.textContent = t("category_error");
-            return;
-        }
-
-        const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-        if (!emailPattern.test(email)) {
-            message.textContent = t("email_error");
-            return;
-        }
-
-        if (
-            fullName.length < 2 ||
-            phone.length < 7 ||
-            description.length < 10 ||
-            !Number.isInteger(experience) ||
-            experience < 0 ||
-            experience > 60
-        ) {
-            message.textContent = t("fields_error");
-            return;
-        }
-
-        const phoneDigits = phone.replace(/\D/g, "");
-
-        if (phoneDigits.length < 9 || phoneDigits.length > 15) {
-            message.textContent = t("phone_error");
-            return;
-        }
-
-        const application = {
-            full_name: fullName,
-            email: email,
-            phone: phone,
-            city: "Ахангаран",
-            category: category,
-            description: description,
-            experience: experience,
-            status: "pending"
-        };
-
-        submitButton.disabled = true;
-        submitButton.textContent = t("application_sending");
-
-        message.textContent = t("application_waiting");
-        message.style.color = "#aabbd1";
-
-        try {
-
-            const { error } = await client
-                .from("master_applications")
-                .insert([application]);
-
-            if (error) throw error;
-
-            message.textContent = t("application_success");
-            message.style.color = "#64dfaa";
-
-            form.reset();
-
-            submitButton.textContent = t("application_sent");
-
-            setTimeout(() => {
-
-                closeRegistrationModal();
-
-                submitButton.disabled = false;
-                submitButton.textContent = t("submit_application");
-
-            }, 2200);
-
-        } catch (error) {
-
-            console.error("USTATOP registration error:", error.message);
-
-            message.textContent = t("application_error") + error.message;
-            message.style.color = "#ff7777";
-
-            submitButton.disabled = false;
-            submitButton.textContent = t("submit_application");
-        }
-    }
-
-    /* =====================================
-       BECOME A MASTER
-    ===================================== */
-
-    joinBtn?.addEventListener("click", openRegistrationModal);
-
-    /* =====================================
-       MOBILE MENU
-    ===================================== */
-
-    if (menuBtn && mainNav) {
-
-        menuBtn.addEventListener("click", () => {
-
-            const isOpen = mainNav.classList.toggle("open");
-
-            menuBtn.setAttribute("aria-expanded", String(isOpen));
-            menuBtn.textContent = isOpen ? "✕" : "☰";
-        });
-
-        mainNav.querySelectorAll("a").forEach(link => {
-
-            link.addEventListener("click", () => {
-
-                mainNav.classList.remove("open");
-
-                menuBtn.setAttribute("aria-expanded", "false");
-                menuBtn.textContent = "☰";
-            });
-        });
-    }
-
-    /* =====================================
-       INITIALIZATION
-    ===================================== */
-
-    console.log(
-        "%c USTATOP v1.6 ",
-        "background:#3986ff;color:white;font-size:16px;font-weight:bold;padding:8px;"
-    );
-
-    applyLanguage(savedLanguage, false);
-
-    console.log("USTATOP initialized successfully.");
-
-    await loadMasters();
-
-});
