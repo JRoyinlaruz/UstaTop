@@ -1,0 +1,282 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#08111f">
+    <title>USTATOP — Admin Panel</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        body {
+            background: #08111f;
+            color: #e8f1ff;
+            font-family: Arial, sans-serif;
+            margin: 0;
+        }
+        .admin-wrap {
+            max-width: 1100px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+        .admin-card {
+            background: #111e30;
+            border: 1px solid #24364f;
+            border-radius: 16px;
+            padding: 22px;
+            margin: 18px 0;
+        }
+        input {
+            box-sizing: border-box;
+            width: 100%;
+            padding: 13px;
+            margin: 8px 0;
+            border: 1px solid #344b68;
+            border-radius: 9px;
+            background: #091525;
+            color: white;
+        }
+        button {
+            border: 0;
+            border-radius: 9px;
+            padding: 11px 16px;
+            margin: 5px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .primary { background: #16a6d9; color: white; }
+        .approve { background: #16865d; color: white; }
+        .reject { background: #b94b55; color: white; }
+        .muted { color: #9aacc3; }
+        .hidden { display: none; }
+        .application {
+            border: 1px solid #2b405c;
+            padding: 17px;
+            border-radius: 12px;
+            margin-top: 12px;
+        }
+        .application h3 { margin-top: 0; }
+        #message { color: #61c9ed; }
+    </style>
+</head>
+<body>
+<div class="admin-wrap">
+    <h1>USTATOP <span style="color:#20b9e8">ADMIN</span></h1>
+    <p class="muted">Панель управления заявками мастеров</p>
+
+    <section id="loginBox" class="admin-card">
+        <h2>Вход администратора</h2>
+        <input id="email" type="email" placeholder="Email">
+        <input id="password" type="password" placeholder="Пароль">
+        <button class="primary" id="loginBtn">Войти</button>
+        <p id="loginMessage"></p>
+    </section>
+
+    <section id="dashboard" class="hidden">
+        <div class="admin-card">
+            <h2>Панель управления</h2>
+            <p id="adminEmail" class="muted"></p>
+            <button class="primary" id="refreshBtn">Обновить заявки</button>
+            <button id="logoutBtn">Выйти</button>
+            <p id="message"></p>
+        </div>
+
+        <div class="admin-card">
+            <h2>Заявки мастеров</h2>
+            <div id="applications">
+                Загрузка...
+            </div>
+        </div>
+    </section>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase.js"></script>
+
+<script>
+"use strict";
+
+const client = window.supabaseClient;
+
+const loginBox = document.getElementById("loginBox");
+const dashboard = document.getElementById("dashboard");
+const applicationsBox = document.getElementById("applications");
+
+function showMessage(text) {
+    document.getElementById("message").textContent = text;
+}
+
+async function checkAdmin() {
+    const { data: { user } } = await client.auth.getUser();
+
+    if (!user) {
+        loginBox.classList.remove("hidden");
+        dashboard.classList.add("hidden");
+        return;
+    }
+
+    const { data, error } = await client
+        .rpc("is_ustatop_admin");
+
+    if (error || data !== true) {
+        await client.auth.signOut();
+        document.getElementById("loginMessage").textContent =
+            "Нет доступа администратора.";
+        return;
+    }
+
+    loginBox.classList.add("hidden");
+    dashboard.classList.remove("hidden");
+    document.getElementById("adminEmail").textContent = user.email;
+
+    await loadApplications();
+}
+
+async function loadApplications() {
+    applicationsBox.textContent = "Загрузка заявок...";
+
+    const { data, error } = await client
+        .from("master_applications")
+        .select("*")
+        .order("created_at", { ascending: false });
+
+    if (error) {
+        applicationsBox.textContent = "Ошибка: " + error.message;
+        return;
+    }
+
+    if (!data.length) {
+        applicationsBox.textContent = "Пока заявок нет.";
+        return;
+    }
+
+    applicationsBox.replaceChildren();
+
+    data.forEach(app => {
+        const card = document.createElement("div");
+        card.className = "application";
+
+        const title = document.createElement("h3");
+        title.textContent = app.full_name;
+
+        const details = document.createElement("p");
+        details.textContent =
+            "Телефон: " + app.phone +
+            " | Категория: " + app.category +
+            " | Опыт: " + app.experience + " лет";
+
+        const description = document.createElement("p");
+        description.textContent = app.description || "Описание отсутствует";
+
+        const status = document.createElement("p");
+        status.textContent = "Статус: " + app.status;
+
+        card.append(title, details, description, status);
+
+        if (app.status === "pending") {
+            const approve = document.createElement("button");
+            approve.className = "approve";
+            approve.textContent = "Одобрить";
+            approve.onclick = () => approveApplication(app);
+
+            const reject = document.createElement("button");
+            reject.className = "reject";
+            reject.textContent = "Отклонить";
+            reject.onclick = () => rejectApplication(app.id);
+
+            card.append(approve, reject);
+        }
+
+        applicationsBox.appendChild(card);
+    });
+}
+
+async function approveApplication(app) {
+    showMessage("Обрабатываем заявку...");
+
+    const { data: existing, error: findError } = await client
+        .from("masters")
+        .select("id")
+        .eq("phone", app.phone)
+        .limit(1);
+
+    if (findError) {
+        showMessage(findError.message);
+        return;
+    }
+
+    if (!existing.length) {
+        const { error: insertError } = await client
+            .from("masters")
+            .insert({
+                full_name: app.full_name,
+                phone: app.phone,
+                city: app.city,
+                category: app.category,
+                description: app.description,
+                experience: app.experience
+            });
+
+        if (insertError) {
+            showMessage("Ошибка добавления мастера: " + insertError.message);
+            return;
+        }
+    }
+
+    const { error } = await client
+        .from("master_applications")
+        .update({ status: "approved" })
+        .eq("id", app.id);
+
+    if (error) {
+        showMessage("Ошибка обновления заявки: " + error.message);
+        return;
+    }
+
+    showMessage("Заявка одобрена!");
+    await loadApplications();
+}
+
+async function rejectApplication(id) {
+    const { error } = await client
+        .from("master_applications")
+        .update({ status: "rejected" })
+        .eq("id", id);
+
+    if (error) {
+        showMessage(error.message);
+        return;
+    }
+
+    showMessage("Заявка отклонена.");
+    await loadApplications();
+}
+
+document.getElementById("loginBtn").addEventListener("click", async () => {
+    const email = document.getElementById("email").value.trim();
+    const password = document.getElementById("password").value;
+
+    const { error } = await client.auth.signInWithPassword({
+        email,
+        password
+    });
+
+    if (error) {
+        document.getElementById("loginMessage").textContent = error.message;
+        return;
+    }
+
+    await checkAdmin();
+});
+
+document.getElementById("logoutBtn").addEventListener("click", async () => {
+    await client.auth.signOut();
+    location.reload();
+});
+
+document.getElementById("refreshBtn").addEventListener("click", loadApplications);
+
+checkAdmin();
+</script>
+</body>
+</html>
