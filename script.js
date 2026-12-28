@@ -3,10 +3,11 @@
 
 /* =====================================
    USTATOP — OHANGARAN
-   Version 1.1
+   VERSION 1.2
+   SUPABASE REAL MASTERS
 ===================================== */
 
-document.addEventListener("DOMContentLoaded", () => {
+document.addEventListener("DOMContentLoaded", async () => {
 
     const searchInput = document.getElementById("searchInput");
     const searchBtn = document.getElementById("searchBtn");
@@ -25,8 +26,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const toast = document.getElementById("toast");
 
+    const client = window.supabaseClient;
+
     let activeCategory = "all";
     let toastTimer;
+    let allMasters = [];
 
     const categories = [
         "Электрика",
@@ -58,51 +62,269 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     /* =====================================
-       MASTER FILTER
+       CATEGORY NORMALIZATION
+    ===================================== */
+
+    function normalize(value) {
+        return String(value || "")
+            .trim()
+            .toLowerCase();
+    }
+
+    /* =====================================
+       CREATE MASTER CARD
+    ===================================== */
+
+    function createMasterCard(master) {
+
+        const card = document.createElement("article");
+
+        card.className = "master-card";
+        card.dataset.category = master.category || "";
+
+        card.style.cssText = `
+            display:flex;
+            flex-direction:column;
+            gap:12px;
+        `;
+
+        const header = document.createElement("div");
+
+        header.style.cssText = `
+            display:flex;
+            align-items:center;
+            gap:13px;
+        `;
+
+        const avatar = document.createElement("div");
+
+        avatar.textContent = String(master.full_name || "М")
+            .trim()
+            .charAt(0)
+            .toUpperCase();
+
+        avatar.style.cssText = `
+            width:48px;
+            height:48px;
+            min-width:48px;
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            border-radius:14px;
+            background:linear-gradient(135deg,#3986ff,#16b9df);
+            color:white;
+            font-size:21px;
+            font-weight:800;
+        `;
+
+        const nameBlock = document.createElement("div");
+
+        const name = document.createElement("h3");
+        name.textContent = master.full_name || "Мастер";
+
+        name.style.cssText = `
+            margin:0 0 5px;
+            font-size:17px;
+        `;
+
+        const verified = document.createElement("span");
+
+        verified.textContent = "✓ Проверенный мастер";
+
+        verified.style.cssText = `
+            color:#42c99a;
+            font-size:12px;
+        `;
+
+        nameBlock.append(name, verified);
+        header.append(avatar, nameBlock);
+
+        const category = document.createElement("div");
+
+        category.textContent = master.category || "Услуги";
+
+        category.style.cssText = `
+            display:inline-block;
+            width:fit-content;
+            padding:6px 11px;
+            border-radius:20px;
+            background:rgba(57,134,255,.13);
+            color:#69aaff;
+            font-size:13px;
+        `;
+
+        const description = document.createElement("p");
+
+        description.textContent =
+            master.description || "Описание услуг не добавлено.";
+
+        description.style.cssText = `
+            margin:0;
+            color:#aabbd1;
+            font-size:14px;
+            line-height:1.6;
+            overflow-wrap:anywhere;
+        `;
+
+        const details = document.createElement("div");
+
+        details.style.cssText = `
+            display:flex;
+            flex-wrap:wrap;
+            gap:12px;
+            color:#9aacc3;
+            font-size:13px;
+        `;
+
+        const city = document.createElement("span");
+        city.textContent = "📍 " + (master.city || "Ахангаран");
+
+        const experience = document.createElement("span");
+
+        experience.textContent =
+            "Опыт: " + (master.experience || 0) + " лет";
+
+        details.append(city, experience);
+
+        const contactButton = document.createElement("button");
+
+        contactButton.type = "button";
+        contactButton.textContent = "Подробнее";
+
+        contactButton.style.cssText = `
+            padding:11px 15px;
+            border:0;
+            border-radius:9px;
+            background:#3986ff;
+            color:white;
+            font-weight:700;
+            cursor:pointer;
+        `;
+
+        contactButton.addEventListener("click", () => {
+            showToast(
+                "Информация для связи с мастером появится после подтверждения публикации контактов."
+            );
+        });
+
+        card.append(
+            header,
+            category,
+            description,
+            details,
+            contactButton
+        );
+
+        return card;
+    }
+
+    /* =====================================
+       FILTER MASTERS
     ===================================== */
 
     function filterMasters() {
+
         if (!masterGrid) return;
 
-        const cards = [
-            ...masterGrid.querySelectorAll(".master-card")
-        ];
+        const query = normalize(
+            searchInput ? searchInput.value : ""
+        );
 
-        const query = searchInput
-            ? searchInput.value.trim().toLowerCase()
-            : "";
+        const filtered = allMasters.filter(master => {
 
-        let visibleCount = 0;
-
-        cards.forEach(card => {
-            const category = (
-                card.dataset.category || ""
-            ).toLowerCase();
-
-            const content = card.textContent.toLowerCase();
+            const category = normalize(master.category);
 
             const matchesCategory =
                 activeCategory === "all" ||
-                category === activeCategory.toLowerCase();
+                category === normalize(activeCategory);
+
+            const searchableText = normalize([
+                master.full_name,
+                master.category,
+                master.description,
+                master.city
+            ].join(" "));
 
             const matchesSearch =
-                !query || content.includes(query);
+                !query || searchableText.includes(query);
 
-            const visible =
-                matchesCategory && matchesSearch;
+            return matchesCategory && matchesSearch;
+        });
 
-            card.hidden = !visible;
+        masterGrid.replaceChildren();
 
-            if (visible) visibleCount++;
+        filtered.forEach(master => {
+            masterGrid.appendChild(createMasterCard(master));
         });
 
         if (resultsCount) {
             resultsCount.textContent =
-                `Найдено профилей: ${visibleCount}`;
+                `Найдено профилей: ${filtered.length}`;
         }
 
         if (emptyState) {
-            emptyState.hidden = visibleCount !== 0;
+            emptyState.hidden = filtered.length !== 0;
+        }
+    }
+
+    /* =====================================
+       LOAD REAL MASTERS FROM SUPABASE
+    ===================================== */
+
+    async function loadMasters() {
+
+        if (!masterGrid) return;
+
+        if (!client) {
+            masterGrid.textContent =
+                "Не удалось подключить базу данных.";
+
+            showToast("Supabase не подключён.");
+            return;
+        }
+
+        masterGrid.textContent = "Загружаем мастеров...";
+
+        try {
+
+            const { data, error } = await client
+                .from("masters")
+                .select(`
+                    id,
+                    full_name,
+                    phone,
+                    city,
+                    category,
+                    description,
+                    experience,
+                    created_at
+                `)
+                .order("created_at", {
+                    ascending: false
+                });
+
+            if (error) throw error;
+
+            allMasters = Array.isArray(data) ? data : [];
+
+            filterMasters();
+
+            console.log(
+                "USTATOP: Masters loaded:",
+                allMasters.length
+            );
+
+        } catch (error) {
+
+            console.error(
+                "USTATOP LOAD MASTERS ERROR:",
+                error.message
+            );
+
+            masterGrid.textContent =
+                "Не удалось загрузить мастеров. Попробуй обновить страницу.";
+
+            showToast("Ошибка загрузки мастеров.");
         }
     }
 
@@ -111,6 +333,7 @@ document.addEventListener("DOMContentLoaded", () => {
     ===================================== */
 
     function performSearch() {
+
         activeCategory = "all";
 
         document.querySelectorAll(".category-card")
@@ -121,17 +344,26 @@ document.addEventListener("DOMContentLoaded", () => {
         filterMasters();
 
         document.getElementById("masters")
-            ?.scrollIntoView({ behavior: "smooth" });
+            ?.scrollIntoView({
+                behavior: "smooth"
+            });
     }
 
-    searchBtn?.addEventListener("click", performSearch);
+    searchBtn?.addEventListener(
+        "click",
+        performSearch
+    );
 
     searchInput?.addEventListener("keydown", event => {
-        if (event.key === "Enter") performSearch();
+
+        if (event.key === "Enter") {
+            performSearch();
+        }
+
     });
 
     searchInput?.addEventListener("input", () => {
-        if (!searchInput.value.trim()) filterMasters();
+        filterMasters();
     });
 
     /* =====================================
@@ -140,7 +372,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
     document.querySelectorAll(".category-card")
         .forEach(button => {
+
             button.addEventListener("click", () => {
+
                 activeCategory =
                     button.dataset.category || "all";
 
@@ -151,13 +385,19 @@ document.addEventListener("DOMContentLoaded", () => {
 
                 button.classList.add("selected");
 
-                if (searchInput) searchInput.value = "";
+                if (searchInput) {
+                    searchInput.value = "";
+                }
 
                 filterMasters();
 
                 document.getElementById("masters")
-                    ?.scrollIntoView({ behavior: "smooth" });
+                    ?.scrollIntoView({
+                        behavior: "smooth"
+                    });
+
             });
+
         });
 
     /* =====================================
@@ -165,9 +405,12 @@ document.addEventListener("DOMContentLoaded", () => {
     ===================================== */
 
     resetSearch?.addEventListener("click", () => {
+
         activeCategory = "all";
 
-        if (searchInput) searchInput.value = "";
+        if (searchInput) {
+            searchInput.value = "";
+        }
 
         document.querySelectorAll(".category-card")
             .forEach(button => {
@@ -175,25 +418,31 @@ document.addEventListener("DOMContentLoaded", () => {
             });
 
         filterMasters();
-        showToast("Фильтры сброшены");
+
+        showToast("Фильтры сброшены.");
+
     });
-
-    /* =====================================
-       MASTER DETAILS
-    ===================================== */
-
-    document.querySelectorAll("[data-contact]")
-        .forEach(button => {
-            button.addEventListener("click", () => {
-                showToast(
-                    "Это демонстрационный профиль. Реальные анкеты появятся после проверки заявок."
-                );
-            });
-        });
 
     /* =====================================
        REGISTRATION MODAL
     ===================================== */
+
+    function inputStyle() {
+
+        return `
+            display:block;
+            width:100%;
+            box-sizing:border-box;
+            padding:12px;
+            border:1px solid #344b69;
+            border-radius:9px;
+            background:#0b1424;
+            color:#fff;
+            font-size:14px;
+            outline:none;
+        `;
+
+    }
 
     function createRegistrationModal() {
 
@@ -266,18 +515,16 @@ document.addEventListener("DOMContentLoaded", () => {
 
                 <form id="ustaRegistrationForm">
 
-                    <label style="display:block;margin-bottom:6px;">
-                        Имя и фамилия
-                    </label>
+                    <label>Имя и фамилия</label>
 
                     <input name="full_name"
                         required
                         maxlength="100"
                         autocomplete="name"
-                        placeholder="Например: Али Вaliев"
+                        placeholder="Например: Али Валиев"
                         style="${inputStyle()}">
 
-                    <label style="display:block;margin:14px 0 6px;">
+                    <label style="display:block;margin-top:14px;">
                         Номер телефона
                     </label>
 
@@ -289,7 +536,7 @@ document.addEventListener("DOMContentLoaded", () => {
                         placeholder="+998 90 123 45 67"
                         style="${inputStyle()}">
 
-                    <label style="display:block;margin:14px 0 6px;">
+                    <label style="display:block;margin-top:14px;">
                         Категория услуг
                     </label>
 
@@ -298,13 +545,14 @@ document.addEventListener("DOMContentLoaded", () => {
                         style="${inputStyle()}">
 
                         <option value="">Выбери категорию</option>
+
                         ${categories.map(category =>
                             `<option value="${category}">${category}</option>`
                         ).join("")}
 
                     </select>
 
-                    <label style="display:block;margin:14px 0 6px;">
+                    <label style="display:block;margin-top:14px;">
                         Опыт работы (лет)
                     </label>
 
@@ -316,7 +564,7 @@ document.addEventListener("DOMContentLoaded", () => {
                         required
                         style="${inputStyle()}">
 
-                    <label style="display:block;margin:14px 0 6px;">
+                    <label style="display:block;margin-top:14px;">
                         Описание услуг
                     </label>
 
@@ -336,6 +584,7 @@ document.addEventListener("DOMContentLoaded", () => {
                         color:#bdcce0;
                         font-size:13px;
                     ">
+
                         <input type="checkbox"
                             name="adult_confirmation"
                             required
@@ -347,6 +596,7 @@ document.addEventListener("DOMContentLoaded", () => {
                             публикацию контактного номера
                             только после отдельного подтверждения.
                         </span>
+
                     </label>
 
                     <button id="ustaSubmitButton"
@@ -380,50 +630,55 @@ document.addEventListener("DOMContentLoaded", () => {
         document.body.appendChild(modal);
 
         document.getElementById("ustaCloseModal")
-            .addEventListener("click", closeRegistrationModal);
+            .addEventListener(
+                "click",
+                closeRegistrationModal
+            );
 
         modal.addEventListener("click", event => {
+
             if (event.target === modal) {
                 closeRegistrationModal();
             }
+
         });
 
         document.getElementById("ustaRegistrationForm")
-            .addEventListener("submit", submitRegistration);
+            .addEventListener(
+                "submit",
+                submitRegistration
+            );
+
     }
 
-    function inputStyle() {
-        return `
-            display:block;
-            width:100%;
-            box-sizing:border-box;
-            padding:12px;
-            border:1px solid #344b69;
-            border-radius:9px;
-            background:#0b1424;
-            color:#fff;
-            font-size:14px;
-            outline:none;
-        `;
-    }
+    /* =====================================
+       OPEN / CLOSE MODAL
+    ===================================== */
 
     function openRegistrationModal() {
+
         createRegistrationModal();
 
         const modal =
             document.getElementById("ustaRegistrationModal");
 
         modal.style.display = "flex";
+
         document.body.style.overflow = "hidden";
+
     }
 
     function closeRegistrationModal() {
+
         const modal =
             document.getElementById("ustaRegistrationModal");
 
-        if (modal) modal.style.display = "none";
+        if (modal) {
+            modal.style.display = "none";
+        }
 
         document.body.style.overflow = "";
+
     }
 
     /* =====================================
@@ -431,22 +686,22 @@ document.addEventListener("DOMContentLoaded", () => {
     ===================================== */
 
     async function submitRegistration(event) {
+
         event.preventDefault();
 
         const form = event.currentTarget;
+
         const message =
             document.getElementById("ustaFormMessage");
 
         const submitButton =
             document.getElementById("ustaSubmitButton");
 
-        const client = window.supabaseClient;
-
         if (!client) {
+
             message.textContent =
                 "Ошибка: Supabase не подключён.";
 
-            message.style.color = "#ff7777";
             return;
         }
 
@@ -471,6 +726,7 @@ document.addEventListener("DOMContentLoaded", () => {
             formData.get("adult_confirmation") === "on";
 
         if (!adultConfirmed) {
+
             message.textContent =
                 "Подтверди возраст и согласие.";
 
@@ -478,6 +734,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         if (!categories.includes(category)) {
+
             message.textContent =
                 "Выбери правильную категорию.";
 
@@ -492,6 +749,7 @@ document.addEventListener("DOMContentLoaded", () => {
             experience < 0 ||
             experience > 60
         ) {
+
             message.textContent =
                 "Проверь правильность заполнения полей.";
 
@@ -500,7 +758,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const phoneDigits = phone.replace(/\D/g, "");
 
-        if (phoneDigits.length < 9 || phoneDigits.length > 15) {
+        if (
+            phoneDigits.length < 9 ||
+            phoneDigits.length > 15
+        ) {
+
             message.textContent =
                 "Проверь номер телефона.";
 
@@ -524,11 +786,14 @@ document.addEventListener("DOMContentLoaded", () => {
         message.style.color = "#aabbd1";
 
         try {
+
             const { error } = await client
                 .from("master_applications")
                 .insert([application]);
 
-            if (error) throw error;
+            if (error) {
+                throw error;
+            }
 
             message.textContent =
                 "Заявка успешно отправлена! Она ожидает проверки.";
@@ -540,25 +805,31 @@ document.addEventListener("DOMContentLoaded", () => {
             submitButton.textContent = "Отправлено";
 
             setTimeout(() => {
+
                 closeRegistrationModal();
+
                 submitButton.disabled = false;
                 submitButton.textContent = "Отправить заявку";
+
             }, 2200);
 
         } catch (error) {
+
             console.error(
                 "USTATOP registration error:",
                 error.message
             );
 
             message.textContent =
-                "Не удалось отправить заявку. Возможно, ещё не настроено разрешение на запись в базе данных.";
+                "Не удалось отправить заявку: " + error.message;
 
             message.style.color = "#ff7777";
 
             submitButton.disabled = false;
             submitButton.textContent = "Повторить отправку";
+
         }
+
     }
 
     /* =====================================
@@ -566,25 +837,32 @@ document.addEventListener("DOMContentLoaded", () => {
     ===================================== */
 
     loginBtn?.addEventListener("click", () => {
+
         showToast(
             "Вход в аккаунт добавим отдельным обновлением."
         );
+
     });
 
     /* =====================================
        BECOME A MASTER
     ===================================== */
 
-    joinBtn?.addEventListener("click", openRegistrationModal);
+    joinBtn?.addEventListener(
+        "click",
+        openRegistrationModal
+    );
 
     /* =====================================
        LANGUAGE BUTTON
     ===================================== */
 
     languageBtn?.addEventListener("click", () => {
+
         showToast(
             "Узбекская версия интерфейса появится позже."
         );
+
     });
 
     /* =====================================
@@ -592,7 +870,9 @@ document.addEventListener("DOMContentLoaded", () => {
     ===================================== */
 
     if (menuBtn && mainNav) {
+
         menuBtn.addEventListener("click", () => {
+
             const isOpen =
                 mainNav.classList.toggle("open");
 
@@ -602,10 +882,13 @@ document.addEventListener("DOMContentLoaded", () => {
             );
 
             menuBtn.textContent = isOpen ? "✕" : "☰";
+
         });
 
         mainNav.querySelectorAll("a").forEach(link => {
+
             link.addEventListener("click", () => {
+
                 mainNav.classList.remove("open");
 
                 menuBtn.setAttribute(
@@ -614,23 +897,24 @@ document.addEventListener("DOMContentLoaded", () => {
                 );
 
                 menuBtn.textContent = "☰";
+
             });
+
         });
+
     }
 
     /* =====================================
        INITIALIZATION
     ===================================== */
 
-    filterMasters();
-
     console.log(
-        "%c USTATOP v1.1 ",
+        "%c USTATOP v1.2 ",
         "background:#3986ff;color:white;font-size:16px;font-weight:bold;padding:8px;"
     );
 
     console.log("USTATOP initialized successfully.");
 
-});
+    await loadMasters();
 
-/* END USTATOP */
+});
