@@ -1,9 +1,12 @@
+
 "use strict";
 
 /* =====================================
    USTATOP — OHANGARAN
-   VERSION 1.5
-   MASTER DETAILS + REVIEWS
+   VERSION 1.6
+   RU / UZ LANGUAGE + SUPABASE
+   MASTERS + SEARCH + REVIEWS
+   REGISTRATION
 ===================================== */
 
 document.addEventListener("DOMContentLoaded", async () => {
@@ -18,11 +21,8 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     const menuBtn = document.getElementById("menuBtn");
     const mainNav = document.getElementById("mainNav");
-
-    const loginBtn = document.getElementById("loginBtn");
-    const languageBtn = document.getElementById("languageBtn");
+    const languageSwitch = document.getElementById("languageSwitch");
     const joinBtn = document.getElementById("joinBtn");
-
     const toast = document.getElementById("toast");
 
     const client = window.supabaseClient;
@@ -30,6 +30,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     let activeCategory = "all";
     let toastTimer;
     let allMasters = [];
+    let currentLanguage = "ru";
 
     const categories = [
         "Электрика",
@@ -39,6 +40,467 @@ document.addEventListener("DOMContentLoaded", async () => {
         "Авто",
         "Уборка"
     ];
+
+    /* =====================================
+       TRANSLATIONS
+    ===================================== */
+
+    const translations = {
+
+        ru: {
+            nav_home: "Главная",
+            nav_categories: "Категории",
+            nav_masters: "Мастера",
+            nav_about: "О проекте",
+
+            location: "Ташкентская область · Ахангаран",
+
+            hero_title: "Найди своего<br><span>мастера.</span>",
+            hero_description: "Все необходимые услуги в одном месте. Находи специалистов своего города и связывайся с ними через USTATOP.",
+
+            search_placeholder: "Например: электрик, сантехник...",
+            search_button: "Найти мастера",
+
+            feature_search: "✓ Удобный поиск",
+            feature_local: "✓ Местные специалисты",
+
+            art_electric: "Электрика",
+            art_services: "Услуги специалистов",
+            art_nearby: "Мастер рядом",
+            art_city: "Твой город. Твои специалисты.",
+            art_home: "Услуги для дома",
+            art_comfort: "Всё для твоего комфорта",
+
+            directions: "НАПРАВЛЕНИЯ",
+            popular_categories: "Популярные категории",
+            choose_service: "Выбери услугу, которая тебе нужна.",
+
+            cat_electric: "Электрика",
+            cat_electric_desc: "Монтаж и ремонт",
+            cat_plumbing: "Сантехника",
+            cat_plumbing_desc: "Трубы и оборудование",
+            cat_repair: "Ремонт",
+            cat_repair_desc: "Отделка помещений",
+            cat_building: "Строительство",
+            cat_building_desc: "Строительные работы",
+            cat_auto: "Автоуслуги",
+            cat_auto_desc: "Автомастерские",
+            cat_cleaning: "Уборка",
+            cat_cleaning_desc: "Услуги для дома",
+
+            masters_title: "Каталог специалистов",
+            masters_description: "Здесь размещаются анкеты мастеров Ахангарана.",
+            demo_profiles: "Демонстрационные профили",
+            reset_filter: "Сбросить фильтр",
+            demo_profile: "Демонстрационный профиль",
+            demo_example: "Пример карточки",
+            details: "Подробнее ↗",
+            nothing_found: "Ничего не найдено",
+            try_search: "Попробуй изменить поисковый запрос.",
+            catalog_note: "Внимание: демонстрационные профили будут заменены реальными зарегистрированными специалистами.",
+
+            our_idea: "НАША ИДЕЯ",
+            about_title: "Хороший мастер<br>всегда рядом.",
+            about_description: "USTATOP — проект, созданный для удобного поиска специалистов и услуг в Ахангаране. Мы объединяем жителей и местных мастеров на одной платформе.",
+
+            community: "СООБЩЕСТВО USTATOP",
+            join_title: "Ты мастер? Присоединяйся!",
+            join_description: "Зарегистрируй профиль и получай заявки от клиентов через USTATOP.",
+            join_button: "Стать мастером ↗",
+
+            rights: "Все права защищены.",
+
+            found: "Найдено профилей",
+            loading: "Загружаем мастеров...",
+            database_error: "Не удалось подключить базу данных.",
+            no_masters: "Пока нет зарегистрированных мастеров.",
+            search_reset: "Фильтры сброшены.",
+
+            master: "Мастер",
+            services: "Услуги",
+            city: "Город",
+            experience: "Опыт работы",
+            years: "лет",
+            about_master: "О мастере",
+            no_description: "Описание пока не добавлено.",
+            verified: "✓ Проверенный мастер",
+            phone: "Телефон мастера",
+            call: "Позвонить мастеру",
+            no_phone: "Номер телефона пока не опубликован.",
+
+            reviews: "Отзывы и рейтинг",
+            reviews_unavailable: "Отзывы временно недоступны.",
+            loading_reviews: "Загружаем отзывы...",
+            approved_reviews: "одобренных отзывов",
+            no_reviews: "Пока нет отзывов",
+            first_review: "Стань первым, кто оставит отзыв об этом мастере.",
+            visitor: "Посетитель",
+            review_error: "Не удалось загрузить отзывы. Попробуй обновить страницу.",
+
+            leave_review: "Оставить отзыв",
+            your_name: "Твоё имя",
+            name_placeholder: "Например: Али",
+            master_rating: "Оценка мастера",
+            choose_rating: "Выбери оценку",
+            excellent: "Отлично",
+            good: "Хорошо",
+            normal: "Нормально",
+            bad: "Плохо",
+            very_bad: "Очень плохо",
+            your_comment: "Твой комментарий",
+            comment_placeholder: "Расскажи о своём опыте...",
+            send_review: "Отправить отзыв",
+            sending: "Отправляем...",
+            saving_review: "Сохраняем отзыв...",
+            review_note: "Отзыв появится на сайте после проверки администратором.",
+            review_thanks: "Спасибо! Отзыв отправлен и ожидает проверки администратора.",
+            review_connection_error: "Ошибка подключения к базе данных.",
+            review_name_error: "Имя должно содержать от 2 до 80 символов.",
+            review_rating_error: "Выбери оценку от 1 до 5.",
+            review_comment_error: "Комментарий должен содержать от 5 до 1000 символов.",
+            review_retry: "Повторить отправку",
+            review_sent: "Отзыв отправлен",
+
+            registration_title: "Стать мастером",
+            registration_description: "Заполни анкету. После проверки заявка может быть опубликована в каталоге.",
+            full_name: "Имя и фамилия",
+            full_name_placeholder: "Например: Али Валиев",
+            email: "Email",
+            phone_number: "Номер телефона",
+            category: "Категория услуг",
+            choose_category: "Выбери категорию",
+            work_experience: "Опыт работы (лет)",
+            service_description: "Описание услуг",
+            service_placeholder: "Расскажи, какие услуги оказываешь...",
+            adult_confirmation: "Мне исполнилось 18 лет. Я согласен на обработку указанных данных и публикацию контактного номера только после отдельного подтверждения.",
+            submit_application: "Отправить заявку",
+            application_sending: "Отправка...",
+            application_sent: "Отправлено",
+            application_success: "Заявка успешно отправлена! Она ожидает проверки.",
+            application_waiting: "Отправляем заявку...",
+            application_error: "Не удалось отправить заявку: ",
+            age_error: "Подтверди возраст и согласие.",
+            category_error: "Выбери правильную категорию.",
+            email_error: "Введи правильный Email.",
+            fields_error: "Проверь правильность заполнения полей.",
+            phone_error: "Проверь номер телефона.",
+            supabase_error: "Ошибка: Supabase не подключён.",
+            close: "Закрыть",
+            login_later: "Вход в аккаунт добавим отдельным обновлением.",
+            database_not_connected: "Supabase не подключён.",
+            loading_error: "Ошибка загрузки мастеров."
+        },
+
+        uz: {
+            nav_home: "Bosh sahifa",
+            nav_categories: "Kategoriyalar",
+            nav_masters: "Ustalar",
+            nav_about: "Loyiha haqida",
+
+            location: "Toshkent viloyati · Ohangaron",
+
+            hero_title: "O‘zingga mos<br><span>ustani top.</span>",
+            hero_description: "Barcha kerakli xizmatlar bir joyda. Shaharingizdagi mutaxassislarni toping va USTATOP orqali ular bilan bog‘laning.",
+
+            search_placeholder: "Masalan: elektrik, santexnik...",
+            search_button: "Ustani topish",
+
+            feature_search: "✓ Qulay qidiruv",
+            feature_local: "✓ Mahalliy mutaxassislar",
+
+            art_electric: "Elektr xizmatlari",
+            art_services: "Mutaxassislar xizmatlari",
+            art_nearby: "Yaqindagi usta",
+            art_city: "Sening shahring. Sening ustalaring.",
+            art_home: "Uy xizmatlari",
+            art_comfort: "Sizning qulayligingiz uchun",
+
+            directions: "YO‘NALISHLAR",
+            popular_categories: "Mashhur kategoriyalar",
+            choose_service: "Kerakli xizmat turini tanlang.",
+
+            cat_electric: "Elektrik",
+            cat_electric_desc: "O‘rnatish va ta'mirlash",
+            cat_plumbing: "Santexnika",
+            cat_plumbing_desc: "Quvurlar va jihozlar",
+            cat_repair: "Ta'mirlash",
+            cat_repair_desc: "Xonalarni ta'mirlash",
+            cat_building: "Qurilish",
+            cat_building_desc: "Qurilish ishlari",
+            cat_auto: "Avtoxizmatlar",
+            cat_auto_desc: "Avtomobil ustaxonalari",
+            cat_cleaning: "Tozalash",
+            cat_cleaning_desc: "Uy xizmatlari",
+
+            masters_title: "Mutaxassislar katalogi",
+            masters_description: "Bu yerda Ohangaron ustalarining profillari joylashtiriladi.",
+            demo_profiles: "Namuna profillar",
+            reset_filter: "Filtrni tozalash",
+            demo_profile: "Namuna profil",
+            demo_example: "Namuna karta",
+            details: "Batafsil ↗",
+            nothing_found: "Hech narsa topilmadi",
+            try_search: "Qidiruv so‘zini o‘zgartirib ko‘ring.",
+            catalog_note: "Diqqat: namuna profillar o‘rniga ro‘yxatdan o‘tgan haqiqiy mutaxassislar joylashtiriladi.",
+
+            our_idea: "BIZNING G‘OYAMIZ",
+            about_title: "Yaxshi usta<br>doimo yaqinda.",
+            about_description: "USTATOP — Ohangaronda mutaxassislar va xizmatlarni qulay topish uchun yaratilgan loyiha. Biz shahar aholisi va mahalliy ustalarni yagona platformada birlashtiramiz.",
+
+            community: "USTATOP JAMOASI",
+            join_title: "Siz ustamisiz? Bizga qo‘shiling!",
+            join_description: "Profilingizni ro‘yxatdan o‘tkazing va USTATOP orqali mijozlardan buyurtmalar oling.",
+            join_button: "Usta bo‘lish ↗",
+
+            rights: "Barcha huquqlar himoyalangan.",
+
+            found: "Topilgan profillar",
+            loading: "Ustalar yuklanmoqda...",
+            database_error: "Ma'lumotlar bazasiga ulanib bo‘lmadi.",
+            no_masters: "Hozircha ro‘yxatdan o‘tgan ustalar yo‘q.",
+            search_reset: "Filtrlar tozalandi.",
+
+            master: "Usta",
+            services: "Xizmatlar",
+            city: "Shahar",
+            experience: "Ish tajribasi",
+            years: "yil",
+            about_master: "Usta haqida",
+            no_description: "Hozircha tavsif qo‘shilmagan.",
+            verified: "✓ Tasdiqlangan usta",
+            phone: "Ustaning telefoni",
+            call: "Ustaga qo‘ng‘iroq qilish",
+            no_phone: "Telefon raqami hozircha e'lon qilinmagan.",
+
+            reviews: "Fikrlar va reyting",
+            reviews_unavailable: "Fikrlar vaqtincha mavjud emas.",
+            loading_reviews: "Fikrlar yuklanmoqda...",
+            approved_reviews: "tasdiqlangan fikr",
+            no_reviews: "Hozircha fikrlar yo‘q",
+            first_review: "Bu usta haqida birinchi bo‘lib fikr bildiring.",
+            visitor: "Foydalanuvchi",
+            review_error: "Fikrlarni yuklab bo‘lmadi. Sahifani yangilab ko‘ring.",
+
+            leave_review: "Fikr qoldirish",
+            your_name: "Ismingiz",
+            name_placeholder: "Masalan: Ali",
+            master_rating: "Ustaga baho",
+            choose_rating: "Bahoni tanlang",
+            excellent: "A'lo",
+            good: "Yaxshi",
+            normal: "Qoniqarli",
+            bad: "Yomon",
+            very_bad: "Juda yomon",
+            your_comment: "Izohingiz",
+            comment_placeholder: "Tajribangiz haqida yozing...",
+            send_review: "Fikrni yuborish",
+            sending: "Yuborilmoqda...",
+            saving_review: "Fikr saqlanmoqda...",
+            review_note: "Fikr administrator tekshiruvidan so‘ng saytda ko‘rinadi.",
+            review_thanks: "Rahmat! Fikringiz yuborildi va administrator tekshiruvini kutmoqda.",
+            review_connection_error: "Ma'lumotlar bazasiga ulanishda xatolik.",
+            review_name_error: "Ism 2 dan 80 tagacha belgidan iborat bo‘lishi kerak.",
+            review_rating_error: "1 dan 5 gacha bahoni tanlang.",
+            review_comment_error: "Izoh 5 dan 1000 tagacha belgidan iborat bo‘lishi kerak.",
+            review_retry: "Qayta yuborish",
+            review_sent: "Fikr yuborildi",
+
+            registration_title: "Usta bo‘lish",
+            registration_description: "Anketani to‘ldiring. Tekshiruvdan so‘ng ariza katalogda e'lon qilinishi mumkin.",
+            full_name: "Ism va familiya",
+            full_name_placeholder: "Masalan: Ali Valiyev",
+            email: "Email",
+            phone_number: "Telefon raqami",
+            category: "Xizmat kategoriyasi",
+            choose_category: "Kategoriyani tanlang",
+            work_experience: "Ish tajribasi (yil)",
+            service_description: "Xizmatlar tavsifi",
+            service_placeholder: "Qanday xizmatlar ko‘rsatishingizni yozing...",
+            adult_confirmation: "Men 18 yoshga to‘lganman. Ko‘rsatilgan ma'lumotlarni qayta ishlashga va kontakt raqamimni faqat alohida tasdiqdan keyin e'lon qilishga roziman.",
+            submit_application: "Arizani yuborish",
+            application_sending: "Yuborilmoqda...",
+            application_sent: "Yuborildi",
+            application_success: "Ariza muvaffaqiyatli yuborildi! U tekshiruvni kutmoqda.",
+            application_waiting: "Ariza yuborilmoqda...",
+            application_error: "Arizani yuborib bo‘lmadi: ",
+            age_error: "Yosh va rozilikni tasdiqlang.",
+            category_error: "To‘g‘ri kategoriyani tanlang.",
+            email_error: "To‘g‘ri Email kiriting.",
+            fields_error: "Maydonlar to‘g‘ri to‘ldirilganini tekshiring.",
+            phone_error: "Telefon raqamini tekshiring.",
+            supabase_error: "Xatolik: Supabase ulanmagan.",
+            close: "Yopish",
+            login_later: "Akkauntga kirish keyingi yangilanishda qo‘shiladi.",
+            database_not_connected: "Supabase ulanmagan.",
+            loading_error: "Ustalarni yuklashda xatolik."
+        }
+    };
+
+    /* =====================================
+       TRANSLATION HELPER
+    ===================================== */
+
+    function t(key) {
+        return translations[currentLanguage]?.[key]
+            || translations.ru[key]
+            || key;
+    }
+
+    /* =====================================
+       LANGUAGE SWITCH STYLES
+    ===================================== */
+
+    const languageStyle = document.createElement("style");
+
+    languageStyle.textContent = `
+        .language-switch {
+            position:relative;
+            display:flex;
+            align-items:center;
+            isolation:isolate;
+        }
+
+        .language-option {
+            position:relative;
+            z-index:2;
+            cursor:pointer;
+            transition:color .25s ease, opacity .25s ease;
+        }
+
+        .language-indicator {
+            transition:transform .3s ease;
+        }
+
+        [data-i18n] {
+            transition:opacity .18s ease, transform .18s ease;
+        }
+
+        [data-i18n].language-changing {
+            opacity:0;
+            transform:translateY(4px);
+        }
+    `;
+
+    document.head.appendChild(languageStyle);
+
+    /* =====================================
+       APPLY LANGUAGE
+    ===================================== */
+
+    function applyLanguage(lang, save = true) {
+
+        if (!translations[lang]) {
+            lang = "ru";
+        }
+
+        currentLanguage = lang;
+
+        document.documentElement.lang = lang;
+
+        document.querySelectorAll("[data-i18n]").forEach(element => {
+
+            const key = element.dataset.i18n;
+            const translated = translations[lang][key];
+
+            if (translated === undefined) return;
+
+            element.classList.add("language-changing");
+
+            setTimeout(() => {
+
+                if (key === "hero_title" || key === "about_title") {
+                    element.innerHTML = translated;
+                } else {
+                    element.textContent = translated;
+                }
+
+                element.classList.remove("language-changing");
+
+            }, 120);
+        });
+
+        document.querySelectorAll("[data-i18n-placeholder]").forEach(element => {
+
+            const key = element.dataset.i18nPlaceholder;
+            const translated = translations[lang][key];
+
+            if (translated !== undefined) {
+                element.placeholder = translated;
+            }
+        });
+
+        document.querySelectorAll(".language-option").forEach(button => {
+
+            const active = button.dataset.lang === lang;
+
+            button.classList.toggle("active", active);
+            button.setAttribute("aria-pressed", String(active));
+        });
+
+        const indicator = languageSwitch?.querySelector(".language-indicator");
+
+        if (indicator) {
+            indicator.style.transform =
+                lang === "uz" ? "translateX(100%)" : "translateX(0)";
+        }
+
+        if (save) {
+            try {
+                localStorage.setItem("ustatop_language", lang);
+            } catch (error) {
+                console.warn("Language preference could not be saved.");
+            }
+        }
+
+        updateDynamicText();
+    }
+
+    /* =====================================
+       DYNAMIC ELEMENT TRANSLATION
+    ===================================== */
+
+    function updateDynamicText() {
+
+        document.querySelectorAll(".master-details-dynamic").forEach(element => {
+            const key = element.dataset.translateKey;
+            if (key) element.textContent = t(key);
+        });
+
+        const modal = document.getElementById("ustaRegistrationModal");
+
+        if (modal) {
+            const title = modal.querySelector("[data-registration-title]");
+            const description = modal.querySelector("[data-registration-description]");
+            const submit = document.getElementById("ustaSubmitButton");
+
+            if (title) title.textContent = t("registration_title");
+            if (description) description.textContent = t("registration_description");
+
+            if (submit && !submit.disabled) {
+                submit.textContent = t("submit_application");
+            }
+        }
+    }
+
+    /* =====================================
+       LANGUAGE BUTTON EVENTS
+    ===================================== */
+
+    languageSwitch?.querySelectorAll("[data-lang]").forEach(button => {
+
+        button.addEventListener("click", () => {
+            applyLanguage(button.dataset.lang);
+        });
+
+    });
+
+    let savedLanguage = "ru";
+
+    try {
+        savedLanguage = localStorage.getItem("ustatop_language") || "ru";
+    } catch (error) {
+        savedLanguage = "ru";
+    }
 
     /* =====================================
        NOTIFICATION
@@ -79,15 +541,16 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         const date = new Date(value);
 
-        if (Number.isNaN(date.getTime())) {
-            return "";
-        }
+        if (Number.isNaN(date.getTime())) return "";
 
-        return date.toLocaleDateString("ru-RU", {
-            day: "numeric",
-            month: "long",
-            year: "numeric"
-        });
+        return date.toLocaleDateString(
+            currentLanguage === "uz" ? "uz-UZ" : "ru-RU",
+            {
+                day: "numeric",
+                month: "long",
+                year: "numeric"
+            }
+        );
     }
 
     /* =====================================
@@ -115,9 +578,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     function createDetailsModal() {
 
-        if (document.getElementById("ustaDetailsModal")) {
-            return;
-        }
+        if (document.getElementById("ustaDetailsModal")) return;
 
         const modal = document.createElement("div");
 
@@ -155,7 +616,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
                 <button id="ustaDetailsClose"
                     type="button"
-                    aria-label="Закрыть"
+                    aria-label="Close"
                     style="
                         position:absolute;
                         top:13px;
@@ -181,11 +642,11 @@ document.addEventListener("DOMContentLoaded", async () => {
                     margin-bottom:16px;
                 ">М</div>
 
-                <div style="
+                <div id="ustaVerified" style="
                     color:#42c99a;
                     font-size:12px;
                     margin-bottom:8px;
-                ">✓ ПРОВЕРЕННЫЙ МАСТЕР</div>
+                "></div>
 
                 <h2 id="ustaDetailsName" style="
                     margin:0 35px 12px 0;
@@ -216,12 +677,8 @@ document.addEventListener("DOMContentLoaded", async () => {
                         border-radius:12px;
                         padding:13px;
                     ">
-                        <div style="color:#91a8c4;font-size:12px;">
-                            Город
-                        </div>
-                        <div id="ustaDetailsCity"
-                            style="margin-top:7px;font-weight:700;">
-                        </div>
+                        <div id="ustaCityLabel" style="color:#91a8c4;font-size:12px;"></div>
+                        <div id="ustaDetailsCity" style="margin-top:7px;font-weight:700;"></div>
                     </div>
 
                     <div style="
@@ -230,20 +687,13 @@ document.addEventListener("DOMContentLoaded", async () => {
                         border-radius:12px;
                         padding:13px;
                     ">
-                        <div style="color:#91a8c4;font-size:12px;">
-                            Опыт работы
-                        </div>
-                        <div id="ustaDetailsExperience"
-                            style="margin-top:7px;font-weight:700;">
-                        </div>
+                        <div id="ustaExperienceLabel" style="color:#91a8c4;font-size:12px;"></div>
+                        <div id="ustaDetailsExperience" style="margin-top:7px;font-weight:700;"></div>
                     </div>
 
                 </div>
 
-                <h3 style="
-                    font-size:15px;
-                    margin-bottom:9px;
-                ">О мастере</h3>
+                <h3 id="ustaAboutLabel" style="font-size:15px;margin-bottom:9px;"></h3>
 
                 <p id="ustaDetailsDescription" style="
                     color:#aabbd1;
@@ -271,11 +721,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             .addEventListener("click", closeDetailsModal);
 
         modal.addEventListener("click", event => {
-
-            if (event.target === modal) {
-                closeDetailsModal();
-            }
-
+            if (event.target === modal) closeDetailsModal();
         });
     }
 
@@ -287,38 +733,33 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         createDetailsModal();
 
-        const modal =
-            document.getElementById("ustaDetailsModal");
+        const modal = document.getElementById("ustaDetailsModal");
 
-        document.getElementById("ustaDetailsAvatar")
-            .textContent =
-                String(master.full_name || "М")
-                    .trim()
-                    .charAt(0)
-                    .toUpperCase();
+        document.getElementById("ustaDetailsAvatar").textContent =
+            String(master.full_name || "М").trim().charAt(0).toUpperCase();
 
-        document.getElementById("ustaDetailsName")
-            .textContent =
-                master.full_name || "Мастер";
+        document.getElementById("ustaDetailsName").textContent =
+            master.full_name || t("master");
 
-        document.getElementById("ustaDetailsCategory")
-            .textContent =
-                master.category || "Услуги";
+        document.getElementById("ustaVerified").textContent = t("verified");
 
-        document.getElementById("ustaDetailsCity")
-            .textContent =
-                master.city || "Ахангаран";
+        document.getElementById("ustaDetailsCategory").textContent =
+            master.category || t("services");
 
-        document.getElementById("ustaDetailsExperience")
-            .textContent =
-                (Number(master.experience) || 0) + " лет";
+        document.getElementById("ustaCityLabel").textContent = t("city");
+        document.getElementById("ustaExperienceLabel").textContent = t("experience");
+        document.getElementById("ustaAboutLabel").textContent = t("about_master");
 
-        document.getElementById("ustaDetailsDescription")
-            .textContent =
-                master.description || "Описание пока не добавлено.";
+        document.getElementById("ustaDetailsCity").textContent =
+            master.city || "Ohangaron";
 
-        const contactArea =
-            document.getElementById("ustaDetailsContactArea");
+        document.getElementById("ustaDetailsExperience").textContent =
+            (Number(master.experience) || 0) + " " + t("years");
+
+        document.getElementById("ustaDetailsDescription").textContent =
+            master.description || t("no_description");
+
+        const contactArea = document.getElementById("ustaDetailsContactArea");
 
         contactArea.replaceChildren();
 
@@ -328,7 +769,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
             const phoneLabel = createElement(
                 "p",
-                "Телефон мастера",
+                t("phone"),
                 "color:#91a8c4;font-size:13px;margin-bottom:8px;"
             );
 
@@ -340,7 +781,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
             const callButton = createElement(
                 "a",
-                "Позвонить мастеру",
+                t("call"),
                 `
                     display:block;
                     box-sizing:border-box;
@@ -355,28 +796,20 @@ document.addEventListener("DOMContentLoaded", async () => {
                 `
             );
 
-            callButton.href =
-                "tel:" + phone.replace(/[^\d+]/g, "");
+            callButton.href = "tel:" + phone.replace(/[^\d+]/g, "");
 
-            contactArea.append(
-                phoneLabel,
-                phoneText,
-                callButton
-            );
+            contactArea.append(phoneLabel, phoneText, callButton);
 
         } else {
 
-            const noPhone = createElement(
+            contactArea.appendChild(createElement(
                 "p",
-                "Номер телефона пока не опубликован.",
+                t("no_phone"),
                 "color:#aabbd1;"
-            );
-
-            contactArea.appendChild(noPhone);
+            ));
         }
 
         modal.style.display = "flex";
-
         document.body.style.overflow = "hidden";
 
         loadReviews(master);
@@ -388,12 +821,9 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     function closeDetailsModal() {
 
-        const modal =
-            document.getElementById("ustaDetailsModal");
+        const modal = document.getElementById("ustaDetailsModal");
 
-        if (modal) {
-            modal.style.display = "none";
-        }
+        if (modal) modal.style.display = "none";
 
         document.body.style.overflow = "";
     }
@@ -402,6 +832,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         if (event.key === "Escape") {
             closeDetailsModal();
+            closeRegistrationModal();
         }
 
     });
@@ -412,10 +843,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     function createStars(rating) {
 
-        const value = Math.max(
-            0,
-            Math.min(5, Number(rating) || 0)
-        );
+        const value = Math.max(0, Math.min(5, Number(rating) || 0));
 
         return "★".repeat(value) + "☆".repeat(5 - value);
     }
@@ -426,8 +854,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     async function loadReviews(master) {
 
-        const area =
-            document.getElementById("ustaReviewsArea");
+        const area = document.getElementById("ustaReviewsArea");
 
         if (!area) return;
 
@@ -435,30 +862,26 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         const heading = createElement(
             "h3",
-            "Отзывы и рейтинг",
+            t("reviews"),
             "font-size:18px;margin:0 0 14px;"
         );
 
         area.appendChild(heading);
 
         if (!client || !master.id) {
-
             area.appendChild(createElement(
                 "p",
-                "Отзывы временно недоступны.",
+                t("reviews_unavailable"),
                 "color:#aabbd1;font-size:13px;"
             ));
-
             return;
         }
 
-        const loading = createElement(
+        area.appendChild(createElement(
             "p",
-            "Загружаем отзывы...",
+            t("loading_reviews"),
             "color:#91a8c4;font-size:13px;"
-        );
-
-        area.appendChild(loading);
+        ));
 
         try {
 
@@ -473,9 +896,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                 `)
                 .eq("master_id", master.id)
                 .eq("status", "approved")
-                .order("created_at", {
-                    ascending: false
-                });
+                .order("created_at", { ascending: false });
 
             if (error) throw error;
 
@@ -483,30 +904,22 @@ document.addEventListener("DOMContentLoaded", async () => {
             area.appendChild(heading);
 
             const reviews = Array.isArray(data) ? data : [];
-
             const total = reviews.length;
 
             const average = total
-                ? reviews.reduce(
-                    (sum, review) => sum + Number(review.rating),
-                    0
-                ) / total
+                ? reviews.reduce((sum, review) => sum + Number(review.rating), 0) / total
                 : 0;
 
-            const ratingBox = createElement(
-                "div",
-                "",
-                `
-                    display:flex;
-                    align-items:center;
-                    gap:12px;
-                    padding:14px;
-                    margin-bottom:18px;
-                    background:#0b1729;
-                    border:1px solid #24364f;
-                    border-radius:12px;
-                `
-            );
+            const ratingBox = createElement("div", "", `
+                display:flex;
+                align-items:center;
+                gap:12px;
+                padding:14px;
+                margin-bottom:18px;
+                background:#0b1729;
+                border:1px solid #24364f;
+                border-radius:12px;
+            `);
 
             const ratingNumber = createElement(
                 "div",
@@ -514,11 +927,11 @@ document.addEventListener("DOMContentLoaded", async () => {
                 "font-size:28px;font-weight:800;color:#fff;"
             );
 
-            const ratingInfo = createElement(
-                "div",
-                "",
-                "display:flex;flex-direction:column;gap:4px;"
-            );
+            const ratingInfo = createElement("div", "", `
+                display:flex;
+                flex-direction:column;
+                gap:4px;
+            `);
 
             const ratingStars = createElement(
                 "div",
@@ -528,65 +941,52 @@ document.addEventListener("DOMContentLoaded", async () => {
 
             const ratingCount = createElement(
                 "div",
-                total
-                    ? `${total} одобренных отзывов`
-                    : "Пока нет отзывов",
+                total ? `${total} ${t("approved_reviews")}` : t("no_reviews"),
                 "color:#91a8c4;font-size:12px;"
             );
 
             ratingInfo.append(ratingStars, ratingCount);
-
             ratingBox.append(ratingNumber, ratingInfo);
-
             area.appendChild(ratingBox);
-
-            /* REVIEW LIST */
 
             if (total === 0) {
 
                 area.appendChild(createElement(
                     "p",
-                    "Стань первым, кто оставит отзыв об этом мастере.",
+                    t("first_review"),
                     "color:#aabbd1;font-size:13px;line-height:1.6;margin-bottom:18px;"
                 ));
 
             } else {
 
-                const list = createElement(
-                    "div",
-                    "",
-                    "display:flex;flex-direction:column;gap:12px;margin-bottom:22px;"
-                );
+                const list = createElement("div", "", `
+                    display:flex;
+                    flex-direction:column;
+                    gap:12px;
+                    margin-bottom:22px;
+                `);
 
                 reviews.forEach(review => {
 
-                    const card = createElement(
-                        "div",
-                        "",
-                        `
-                            padding:14px;
-                            background:#0b1729;
-                            border:1px solid #24364f;
-                            border-radius:12px;
-                        `
-                    );
+                    const card = createElement("div", "", `
+                        padding:14px;
+                        background:#0b1729;
+                        border:1px solid #24364f;
+                        border-radius:12px;
+                    `);
 
-                    const top = createElement(
-                        "div",
-                        "",
-                        `
-                            display:flex;
-                            justify-content:space-between;
-                            align-items:flex-start;
-                            gap:10px;
-                            flex-wrap:wrap;
-                            margin-bottom:7px;
-                        `
-                    );
+                    const top = createElement("div", "", `
+                        display:flex;
+                        justify-content:space-between;
+                        align-items:flex-start;
+                        gap:10px;
+                        flex-wrap:wrap;
+                        margin-bottom:7px;
+                    `);
 
                     const reviewer = createElement(
                         "strong",
-                        review.reviewer_name || "Посетитель",
+                        review.reviewer_name || t("visitor"),
                         "font-size:14px;overflow-wrap:anywhere;"
                     );
 
@@ -616,33 +1016,25 @@ document.addEventListener("DOMContentLoaded", async () => {
                     );
 
                     top.append(reviewer, stars);
-
                     card.append(top, comment, date);
-
                     list.appendChild(card);
                 });
 
                 area.appendChild(list);
             }
 
-            /* REVIEW FORM */
-
             createReviewForm(master, area);
 
         } catch (error) {
 
-            console.error(
-                "USTATOP LOAD REVIEWS ERROR:",
-                error.message
-            );
+            console.error("USTATOP LOAD REVIEWS ERROR:", error.message);
 
             area.replaceChildren();
-
             area.appendChild(heading);
 
             area.appendChild(createElement(
                 "p",
-                "Не удалось загрузить отзывы. Попробуй обновить страницу.",
+                t("review_error"),
                 "color:#ff8585;font-size:13px;"
             ));
         }
@@ -654,130 +1046,83 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     function createReviewForm(master, area) {
 
-        const formBox = createElement(
-            "div",
-            "",
-            `
-                padding:16px;
-                background:#0b1729;
-                border:1px solid #24364f;
-                border-radius:13px;
-            `
-        );
+        const formBox = createElement("div", "", `
+            padding:16px;
+            background:#0b1729;
+            border:1px solid #24364f;
+            border-radius:13px;
+        `);
 
         const formHeading = createElement(
             "h4",
-            "Оставить отзыв",
+            t("leave_review"),
             "font-size:16px;margin:0 0 14px;"
         );
 
         const form = document.createElement("form");
-
         form.id = "ustaReviewForm";
 
         const nameLabel = createElement(
             "label",
-            "Твоё имя",
+            t("your_name"),
             "display:block;color:#bdcce0;font-size:13px;margin-bottom:7px;"
         );
 
         const nameInput = document.createElement("input");
-
         nameInput.type = "text";
         nameInput.name = "reviewer_name";
         nameInput.required = true;
         nameInput.minLength = 2;
         nameInput.maxLength = 80;
-        nameInput.placeholder = "Например: Али";
+        nameInput.placeholder = t("name_placeholder");
 
-        nameInput.style.cssText = `
-            display:block;
-            width:100%;
-            box-sizing:border-box;
-            padding:12px;
-            border:1px solid #344b69;
-            border-radius:9px;
-            background:#101d31;
-            color:#fff;
-            font-size:14px;
-            margin-bottom:14px;
-        `;
+        nameInput.style.cssText = inputStyle();
 
         const ratingLabel = createElement(
             "label",
-            "Оценка мастера",
+            t("master_rating"),
             "display:block;color:#bdcce0;font-size:13px;margin-bottom:7px;"
         );
 
         const ratingSelect = document.createElement("select");
-
         ratingSelect.name = "rating";
         ratingSelect.required = true;
-
-        ratingSelect.style.cssText = `
-            display:block;
-            width:100%;
-            box-sizing:border-box;
-            padding:12px;
-            border:1px solid #344b69;
-            border-radius:9px;
-            background:#101d31;
-            color:#fff;
-            font-size:14px;
-            margin-bottom:14px;
-        `;
+        ratingSelect.style.cssText = inputStyle();
 
         const ratingOptions = [
-            ["", "Выбери оценку"],
-            ["5", "★★★★★ — Отлично"],
-            ["4", "★★★★☆ — Хорошо"],
-            ["3", "★★★☆☆ — Нормально"],
-            ["2", "★★☆☆☆ — Плохо"],
-            ["1", "★☆☆☆☆ — Очень плохо"]
+            ["", t("choose_rating")],
+            ["5", "★★★★★ — " + t("excellent")],
+            ["4", "★★★★☆ — " + t("good")],
+            ["3", "★★★☆☆ — " + t("normal")],
+            ["2", "★★☆☆☆ — " + t("bad")],
+            ["1", "★☆☆☆☆ — " + t("very_bad")]
         ];
 
         ratingOptions.forEach(([value, label]) => {
-
             const option = document.createElement("option");
-
             option.value = value;
             option.textContent = label;
-
             ratingSelect.appendChild(option);
         });
 
         const commentLabel = createElement(
             "label",
-            "Твой комментарий",
+            t("your_comment"),
             "display:block;color:#bdcce0;font-size:13px;margin-bottom:7px;"
         );
 
         const commentInput = document.createElement("textarea");
-
         commentInput.name = "comment";
         commentInput.required = true;
         commentInput.minLength = 5;
         commentInput.maxLength = 1000;
         commentInput.rows = 4;
-        commentInput.placeholder = "Расскажи о своём опыте...";
-
-        commentInput.style.cssText = `
-            display:block;
-            width:100%;
-            box-sizing:border-box;
-            padding:12px;
-            border:1px solid #344b69;
-            border-radius:9px;
-            background:#101d31;
-            color:#fff;
-            font-size:14px;
-            resize:vertical;
-            margin-bottom:14px;
-        `;
+        commentInput.placeholder = t("comment_placeholder");
+        commentInput.style.cssText = inputStyle() + "resize:vertical;";
 
         const submitButton = createElement(
             "button",
-            "Отправить отзыв",
+            t("send_review"),
             `
                 width:100%;
                 padding:13px;
@@ -803,7 +1148,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         const note = createElement(
             "p",
-            "Отзыв появится на сайте после проверки администратором.",
+            t("review_note"),
             "color:#7188a5;font-size:11px;line-height:1.5;margin:12px 0 0;"
         );
 
@@ -820,7 +1165,6 @@ document.addEventListener("DOMContentLoaded", async () => {
         );
 
         formBox.append(formHeading, form);
-
         area.appendChild(formBox);
 
         form.addEventListener("submit", async event => {
@@ -828,61 +1172,32 @@ document.addEventListener("DOMContentLoaded", async () => {
             event.preventDefault();
 
             if (!client) {
-
-                message.textContent =
-                    "Ошибка подключения к базе данных.";
-
+                message.textContent = t("review_connection_error");
                 return;
             }
 
-            const reviewerName =
-                nameInput.value.trim();
+            const reviewerName = nameInput.value.trim();
+            const rating = Number(ratingSelect.value);
+            const comment = commentInput.value.trim();
 
-            const rating =
-                Number(ratingSelect.value);
-
-            const comment =
-                commentInput.value.trim();
-
-            if (
-                reviewerName.length < 2 ||
-                reviewerName.length > 80
-            ) {
-
-                message.textContent =
-                    "Имя должно содержать от 2 до 80 символов.";
-
+            if (reviewerName.length < 2 || reviewerName.length > 80) {
+                message.textContent = t("review_name_error");
                 return;
             }
 
-            if (
-                !Number.isInteger(rating) ||
-                rating < 1 ||
-                rating > 5
-            ) {
-
-                message.textContent =
-                    "Выбери оценку от 1 до 5.";
-
+            if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
+                message.textContent = t("review_rating_error");
                 return;
             }
 
-            if (
-                comment.length < 5 ||
-                comment.length > 1000
-            ) {
-
-                message.textContent =
-                    "Комментарий должен содержать от 5 до 1000 символов.";
-
+            if (comment.length < 5 || comment.length > 1000) {
+                message.textContent = t("review_comment_error");
                 return;
             }
 
             submitButton.disabled = true;
-            submitButton.textContent = "Отправляем...";
-
-            message.textContent = "Сохраняем отзыв...";
-            message.style.color = "#aabbd1";
+            submitButton.textContent = t("sending");
+            message.textContent = t("saving_review");
 
             try {
 
@@ -900,29 +1215,41 @@ document.addEventListener("DOMContentLoaded", async () => {
 
                 form.reset();
 
-                message.textContent =
-                    "Спасибо! Отзыв отправлен и ожидает проверки администратора.";
-
+                message.textContent = t("review_thanks");
                 message.style.color = "#64dfaa";
 
-                submitButton.textContent = "Отзыв отправлен";
+                submitButton.textContent = t("review_sent");
 
             } catch (error) {
 
-                console.error(
-                    "USTATOP SUBMIT REVIEW ERROR:",
-                    error.message
-                );
+                console.error("USTATOP SUBMIT REVIEW ERROR:", error.message);
 
-                message.textContent =
-                    "Не удалось отправить отзыв: " + error.message;
-
+                message.textContent = error.message;
                 message.style.color = "#ff8585";
 
                 submitButton.disabled = false;
-                submitButton.textContent = "Повторить отправку";
+                submitButton.textContent = t("review_retry");
             }
         });
+    }
+
+    /* =====================================
+       INPUT STYLE
+    ===================================== */
+
+    function inputStyle() {
+        return `
+            display:block;
+            width:100%;
+            box-sizing:border-box;
+            padding:12px;
+            border:1px solid #344b69;
+            border-radius:9px;
+            background:#101d31;
+            color:#fff;
+            font-size:14px;
+            margin-bottom:14px;
+        `;
     }
 
     /* =====================================
@@ -932,7 +1259,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     function createMasterCard(master) {
 
         const card = document.createElement("article");
-
         card.className = "master-card";
         card.dataset.category = master.category || "";
 
@@ -943,7 +1269,6 @@ document.addEventListener("DOMContentLoaded", async () => {
         `;
 
         const header = document.createElement("div");
-
         header.style.cssText = `
             display:flex;
             align-items:center;
@@ -951,12 +1276,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         `;
 
         const avatar = document.createElement("div");
-
-        avatar.textContent =
-            String(master.full_name || "М")
-                .trim()
-                .charAt(0)
-                .toUpperCase();
+        avatar.textContent = String(master.full_name || "М").trim().charAt(0).toUpperCase();
 
         avatar.style.cssText = `
             width:48px;
@@ -973,32 +1293,20 @@ document.addEventListener("DOMContentLoaded", async () => {
         `;
 
         const nameBlock = document.createElement("div");
-
         const name = document.createElement("h3");
 
-        name.textContent = master.full_name || "Мастер";
-
-        name.style.cssText = `
-            margin:0 0 5px;
-            font-size:17px;
-        `;
+        name.textContent = master.full_name || t("master");
+        name.style.cssText = "margin:0 0 5px;font-size:17px;";
 
         const verified = document.createElement("span");
-
-        verified.textContent = "✓ Проверенный мастер";
-
-        verified.style.cssText = `
-            color:#42c99a;
-            font-size:12px;
-        `;
+        verified.textContent = t("verified");
+        verified.style.cssText = "color:#42c99a;font-size:12px;";
 
         nameBlock.append(name, verified);
-
         header.append(avatar, nameBlock);
 
         const category = document.createElement("div");
-
-        category.textContent = master.category || "Услуги";
+        category.textContent = master.category || t("services");
 
         category.style.cssText = `
             display:inline-block;
@@ -1011,9 +1319,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         `;
 
         const description = document.createElement("p");
-
-        description.textContent =
-            master.description || "Описание услуг не добавлено.";
+        description.textContent = master.description || t("no_description");
 
         description.style.cssText = `
             margin:0;
@@ -1024,7 +1330,6 @@ document.addEventListener("DOMContentLoaded", async () => {
         `;
 
         const details = document.createElement("div");
-
         details.style.cssText = `
             display:flex;
             flex-wrap:wrap;
@@ -1034,21 +1339,18 @@ document.addEventListener("DOMContentLoaded", async () => {
         `;
 
         const city = document.createElement("span");
-
-        city.textContent =
-            "📍 " + (master.city || "Ахангаран");
+        city.textContent = "📍 " + (master.city || "Ohangaron");
 
         const experience = document.createElement("span");
-
         experience.textContent =
-            "Опыт: " + (Number(master.experience) || 0) + " лет";
+            t("experience") + ": " +
+            (Number(master.experience) || 0) + " " + t("years");
 
         details.append(city, experience);
 
         const contactButton = document.createElement("button");
-
         contactButton.type = "button";
-        contactButton.textContent = "Подробнее";
+        contactButton.textContent = t("details");
 
         contactButton.style.cssText = `
             padding:11px 15px;
@@ -1064,13 +1366,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             openDetailsModal(master);
         });
 
-        card.append(
-            header,
-            category,
-            description,
-            details,
-            contactButton
-        );
+        card.append(header, category, description, details, contactButton);
 
         return card;
     }
@@ -1083,9 +1379,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         if (!masterGrid) return;
 
-        const query = normalize(
-            searchInput ? searchInput.value : ""
-        );
+        const query = normalize(searchInput ? searchInput.value : "");
 
         const filtered = allMasters.filter(master => {
 
@@ -1102,8 +1396,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                 master.city
             ].join(" "));
 
-            const matchesSearch =
-                !query || searchableText.includes(query);
+            const matchesSearch = !query || searchableText.includes(query);
 
             return matchesCategory && matchesSearch;
         });
@@ -1115,8 +1408,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         });
 
         if (resultsCount) {
-            resultsCount.textContent =
-                `Найдено профилей: ${filtered.length}`;
+            resultsCount.textContent = `${t("found")}: ${filtered.length}`;
         }
 
         if (emptyState) {
@@ -1133,16 +1425,12 @@ document.addEventListener("DOMContentLoaded", async () => {
         if (!masterGrid) return;
 
         if (!client) {
-
-            masterGrid.textContent =
-                "Не удалось подключить базу данных.";
-
-            showToast("Supabase не подключён.");
-
+            masterGrid.textContent = t("database_error");
+            showToast(t("database_not_connected"));
             return;
         }
 
-        masterGrid.textContent = "Загружаем мастеров...";
+        masterGrid.textContent = t("loading");
 
         try {
 
@@ -1158,9 +1446,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                     experience,
                     created_at
                 `)
-                .order("created_at", {
-                    ascending: false
-                });
+                .order("created_at", { ascending: false });
 
             if (error) throw error;
 
@@ -1168,22 +1454,14 @@ document.addEventListener("DOMContentLoaded", async () => {
 
             filterMasters();
 
-            console.log(
-                "USTATOP: Masters loaded:",
-                allMasters.length
-            );
+            console.log("USTATOP: Masters loaded:", allMasters.length);
 
         } catch (error) {
 
-            console.error(
-                "USTATOP LOAD MASTERS ERROR:",
-                error.message
-            );
+            console.error("USTATOP LOAD MASTERS ERROR:", error.message);
 
-            masterGrid.textContent =
-                "Не удалось загрузить мастеров. Попробуй обновить страницу.";
-
-            showToast("Ошибка загрузки мастеров.");
+            masterGrid.textContent = t("loading_error");
+            showToast(t("loading_error"));
         }
     }
 
@@ -1195,27 +1473,21 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         activeCategory = "all";
 
-        document.querySelectorAll(".category-card")
-            .forEach(button => {
-                button.classList.remove("selected");
-            });
+        document.querySelectorAll(".category-card").forEach(button => {
+            button.classList.remove("selected");
+        });
 
         filterMasters();
 
-        document.getElementById("masters")
-            ?.scrollIntoView({
-                behavior: "smooth"
-            });
+        document.getElementById("masters")?.scrollIntoView({
+            behavior: "smooth"
+        });
     }
 
     searchBtn?.addEventListener("click", performSearch);
 
     searchInput?.addEventListener("keydown", event => {
-
-        if (event.key === "Enter") {
-            performSearch();
-        }
-
+        if (event.key === "Enter") performSearch();
     });
 
     searchInput?.addEventListener("input", filterMasters);
@@ -1224,35 +1496,27 @@ document.addEventListener("DOMContentLoaded", async () => {
        CATEGORY BUTTONS
     ===================================== */
 
-    document.querySelectorAll(".category-card")
-        .forEach(button => {
+    document.querySelectorAll(".category-card").forEach(button => {
 
-            button.addEventListener("click", () => {
+        button.addEventListener("click", () => {
 
-                activeCategory =
-                    button.dataset.category || "all";
+            activeCategory = button.dataset.category || "all";
 
-                document.querySelectorAll(".category-card")
-                    .forEach(item => {
-                        item.classList.remove("selected");
-                    });
-
-                button.classList.add("selected");
-
-                if (searchInput) {
-                    searchInput.value = "";
-                }
-
-                filterMasters();
-
-                document.getElementById("masters")
-                    ?.scrollIntoView({
-                        behavior: "smooth"
-                    });
-
+            document.querySelectorAll(".category-card").forEach(item => {
+                item.classList.remove("selected");
             });
 
+            button.classList.add("selected");
+
+            if (searchInput) searchInput.value = "";
+
+            filterMasters();
+
+            document.getElementById("masters")?.scrollIntoView({
+                behavior: "smooth"
+            });
         });
+    });
 
     /* =====================================
        RESET FILTER
@@ -1262,50 +1526,26 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         activeCategory = "all";
 
-        if (searchInput) {
-            searchInput.value = "";
-        }
+        if (searchInput) searchInput.value = "";
 
-        document.querySelectorAll(".category-card")
-            .forEach(button => {
-                button.classList.remove("selected");
-            });
+        document.querySelectorAll(".category-card").forEach(button => {
+            button.classList.remove("selected");
+        });
 
         filterMasters();
 
-        showToast("Фильтры сброшены.");
-
+        showToast(t("search_reset"));
     });
 
     /* =====================================
        REGISTRATION MODAL
     ===================================== */
 
-    function inputStyle() {
-
-        return `
-            display:block;
-            width:100%;
-            box-sizing:border-box;
-            padding:12px;
-            border:1px solid #344b69;
-            border-radius:9px;
-            background:#0b1424;
-            color:#fff;
-            font-size:14px;
-            outline:none;
-        `;
-
-    }
-
     function createRegistrationModal() {
 
-        if (document.getElementById("ustaRegistrationModal")) {
-            return;
-        }
+        if (document.getElementById("ustaRegistrationModal")) return;
 
         const modal = document.createElement("div");
-
         modal.id = "ustaRegistrationModal";
 
         modal.style.cssText = `
@@ -1336,7 +1576,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
                 <button id="ustaCloseModal"
                     type="button"
-                    aria-label="Закрыть"
+                    aria-label="Close"
                     style="
                         position:absolute;
                         right:17px;
@@ -1354,32 +1594,27 @@ document.addEventListener("DOMContentLoaded", async () => {
                     letter-spacing:2px;
                 ">USTATOP COMMUNITY</span>
 
-                <h2 style="margin:10px 0 6px;">
-                    Стать мастером
-                </h2>
+                <h2 data-registration-title style="margin:10px 0 6px;"></h2>
 
-                <p style="
+                <p data-registration-description style="
                     color:#aabbd1;
                     font-size:14px;
                     margin-bottom:22px;
-                ">
-                    Заполни анкету. После проверки заявка
-                    может быть опубликована в каталоге.
-                </p>
+                "></p>
 
                 <form id="ustaRegistrationForm">
 
-                    <label>Имя и фамилия</label>
+                    <label>${t("full_name")}</label>
 
                     <input name="full_name"
                         required
                         maxlength="100"
                         autocomplete="name"
-                        placeholder="Например: Али Валиев"
+                        placeholder="${t("full_name_placeholder")}"
                         style="${inputStyle()}">
 
                     <label style="display:block;margin-top:14px;">
-                        Email
+                        ${t("email")}
                     </label>
 
                     <input name="email"
@@ -1391,7 +1626,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                         style="${inputStyle()}">
 
                     <label style="display:block;margin-top:14px;">
-                        Номер телефона
+                        ${t("phone_number")}
                     </label>
 
                     <input name="phone"
@@ -1403,23 +1638,18 @@ document.addEventListener("DOMContentLoaded", async () => {
                         style="${inputStyle()}">
 
                     <label style="display:block;margin-top:14px;">
-                        Категория услуг
+                        ${t("category")}
                     </label>
 
-                    <select name="category"
-                        required
-                        style="${inputStyle()}">
-
-                        <option value="">Выбери категорию</option>
-
+                    <select name="category" required style="${inputStyle()}">
+                        <option value="">${t("choose_category")}</option>
                         ${categories.map(category =>
                             `<option value="${category}">${category}</option>`
                         ).join("")}
-
                     </select>
 
                     <label style="display:block;margin-top:14px;">
-                        Опыт работы (лет)
+                        ${t("work_experience")}
                     </label>
 
                     <input name="experience"
@@ -1431,7 +1661,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                         style="${inputStyle()}">
 
                     <label style="display:block;margin-top:14px;">
-                        Описание услуг
+                        ${t("service_description")}
                     </label>
 
                     <textarea name="description"
@@ -1439,7 +1669,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                         minlength="10"
                         maxlength="1000"
                         rows="4"
-                        placeholder="Расскажи, какие услуги оказываешь..."
+                        placeholder="${t("service_placeholder")}"
                         style="${inputStyle()}resize:vertical;"></textarea>
 
                     <label style="
@@ -1456,12 +1686,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                             required
                             style="margin-top:3px;">
 
-                        <span>
-                            Мне исполнилось 18 лет. Я согласен
-                            на обработку указанных данных и
-                            публикацию контактного номера
-                            только после отдельного подтверждения.
-                        </span>
+                        <span>${t("adult_confirmation")}</span>
 
                     </label>
 
@@ -1478,7 +1703,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                             font-weight:700;
                             cursor:pointer;
                         ">
-                        Отправить заявку
+                        ${t("submit_application")}
                     </button>
 
                     <p id="ustaFormMessage"
@@ -1499,16 +1724,11 @@ document.addEventListener("DOMContentLoaded", async () => {
             .addEventListener("click", closeRegistrationModal);
 
         modal.addEventListener("click", event => {
-
-            if (event.target === modal) {
-                closeRegistrationModal();
-            }
-
+            if (event.target === modal) closeRegistrationModal();
         });
 
         document.getElementById("ustaRegistrationForm")
             .addEventListener("submit", submitRegistration);
-
     }
 
     /* =====================================
@@ -1519,22 +1739,19 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         createRegistrationModal();
 
-        const modal =
-            document.getElementById("ustaRegistrationModal");
+        const modal = document.getElementById("ustaRegistrationModal");
 
         modal.style.display = "flex";
-
         document.body.style.overflow = "hidden";
+
+        updateDynamicText();
     }
 
     function closeRegistrationModal() {
 
-        const modal =
-            document.getElementById("ustaRegistrationModal");
+        const modal = document.getElementById("ustaRegistrationModal");
 
-        if (modal) {
-            modal.style.display = "none";
-        }
+        if (modal) modal.style.display = "none";
 
         document.body.style.overflow = "";
     }
@@ -1548,61 +1765,40 @@ document.addEventListener("DOMContentLoaded", async () => {
         event.preventDefault();
 
         const form = event.currentTarget;
-
-        const message =
-            document.getElementById("ustaFormMessage");
-
-        const submitButton =
-            document.getElementById("ustaSubmitButton");
+        const message = document.getElementById("ustaFormMessage");
+        const submitButton = document.getElementById("ustaSubmitButton");
 
         if (!client) {
-
-            message.textContent =
-                "Ошибка: Supabase не подключён.";
-
+            message.textContent = t("supabase_error");
             return;
         }
 
         const formData = new FormData(form);
 
-        const fullName =
-            String(formData.get("full_name") || "").trim();
-
-        const email =
-            String(formData.get("email") || "")
-                .trim()
-                .toLowerCase();
-
-        const phone =
-            String(formData.get("phone") || "").trim();
-
-        const category =
-            String(formData.get("category") || "");
-
-        const description =
-            String(formData.get("description") || "").trim();
-
-        const experience =
-            Number(formData.get("experience"));
+        const fullName = String(formData.get("full_name") || "").trim();
+        const email = String(formData.get("email") || "").trim().toLowerCase();
+        const phone = String(formData.get("phone") || "").trim();
+        const category = String(formData.get("category") || "");
+        const description = String(formData.get("description") || "").trim();
+        const experience = Number(formData.get("experience"));
 
         const adultConfirmed =
             formData.get("adult_confirmation") === "on";
 
         if (!adultConfirmed) {
-            message.textContent = "Подтверди возраст и согласие.";
+            message.textContent = t("age_error");
             return;
         }
 
         if (!categories.includes(category)) {
-            message.textContent = "Выбери правильную категорию.";
+            message.textContent = t("category_error");
             return;
         }
 
-        const emailPattern =
-            /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
         if (!emailPattern.test(email)) {
-            message.textContent = "Введи правильный Email.";
+            message.textContent = t("email_error");
             return;
         }
 
@@ -1614,18 +1810,14 @@ document.addEventListener("DOMContentLoaded", async () => {
             experience < 0 ||
             experience > 60
         ) {
-            message.textContent =
-                "Проверь правильность заполнения полей.";
+            message.textContent = t("fields_error");
             return;
         }
 
         const phoneDigits = phone.replace(/\D/g, "");
 
-        if (
-            phoneDigits.length < 9 ||
-            phoneDigits.length > 15
-        ) {
-            message.textContent = "Проверь номер телефона.";
+        if (phoneDigits.length < 9 || phoneDigits.length > 15) {
+            message.textContent = t("phone_error");
             return;
         }
 
@@ -1641,9 +1833,9 @@ document.addEventListener("DOMContentLoaded", async () => {
         };
 
         submitButton.disabled = true;
-        submitButton.textContent = "Отправка...";
+        submitButton.textContent = t("application_sending");
 
-        message.textContent = "Отправляем заявку...";
+        message.textContent = t("application_waiting");
         message.style.color = "#aabbd1";
 
         try {
@@ -1654,73 +1846,39 @@ document.addEventListener("DOMContentLoaded", async () => {
 
             if (error) throw error;
 
-            message.textContent =
-                "Заявка успешно отправлена! Она ожидает проверки.";
-
+            message.textContent = t("application_success");
             message.style.color = "#64dfaa";
 
             form.reset();
 
-            submitButton.textContent = "Отправлено";
+            submitButton.textContent = t("application_sent");
 
             setTimeout(() => {
 
                 closeRegistrationModal();
 
                 submitButton.disabled = false;
-                submitButton.textContent = "Отправить заявку";
+                submitButton.textContent = t("submit_application");
 
             }, 2200);
 
         } catch (error) {
 
-            console.error(
-                "USTATOP registration error:",
-                error.message
-            );
+            console.error("USTATOP registration error:", error.message);
 
-            message.textContent =
-                "Не удалось отправить заявку: " + error.message;
-
+            message.textContent = t("application_error") + error.message;
             message.style.color = "#ff7777";
 
             submitButton.disabled = false;
-            submitButton.textContent = "Повторить отправку";
+            submitButton.textContent = t("submit_application");
         }
     }
-
-    /* =====================================
-       LOGIN
-    ===================================== */
-
-    loginBtn?.addEventListener("click", () => {
-
-        showToast(
-            "Вход в аккаунт добавим отдельным обновлением."
-        );
-
-    });
 
     /* =====================================
        BECOME A MASTER
     ===================================== */
 
-    joinBtn?.addEventListener(
-        "click",
-        openRegistrationModal
-    );
-
-    /* =====================================
-       LANGUAGE
-    ===================================== */
-
-    languageBtn?.addEventListener("click", () => {
-
-        showToast(
-            "Узбекская версия интерфейса появится позже."
-        );
-
-    });
+    joinBtn?.addEventListener("click", openRegistrationModal);
 
     /* =====================================
        MOBILE MENU
@@ -1730,16 +1888,10 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         menuBtn.addEventListener("click", () => {
 
-            const isOpen =
-                mainNav.classList.toggle("open");
+            const isOpen = mainNav.classList.toggle("open");
 
-            menuBtn.setAttribute(
-                "aria-expanded",
-                String(isOpen)
-            );
-
+            menuBtn.setAttribute("aria-expanded", String(isOpen));
             menuBtn.textContent = isOpen ? "✕" : "☰";
-
         });
 
         mainNav.querySelectorAll("a").forEach(link => {
@@ -1748,15 +1900,9 @@ document.addEventListener("DOMContentLoaded", async () => {
 
                 mainNav.classList.remove("open");
 
-                menuBtn.setAttribute(
-                    "aria-expanded",
-                    "false"
-                );
-
+                menuBtn.setAttribute("aria-expanded", "false");
                 menuBtn.textContent = "☰";
-
             });
-
         });
     }
 
@@ -1765,9 +1911,11 @@ document.addEventListener("DOMContentLoaded", async () => {
     ===================================== */
 
     console.log(
-        "%c USTATOP v1.5 ",
+        "%c USTATOP v1.6 ",
         "background:#3986ff;color:white;font-size:16px;font-weight:bold;padding:8px;"
     );
+
+    applyLanguage(savedLanguage, false);
 
     console.log("USTATOP initialized successfully.");
 
