@@ -15,6 +15,52 @@
     <!-- Leaflet map -->
     <link rel="stylesheet"
           href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+    <!-- USTATOP ONLINE COUNTER STYLE -->
+    <style>
+        .online-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 7px 11px;
+            margin-left: 14px;
+            border: 1px solid rgba(34, 197, 94, .25);
+            border-radius: 30px;
+            background: rgba(34, 197, 94, .07);
+            color: #a8f0bd;
+            font-size: 12px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .online-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #22c55e;
+            box-shadow: 0 0 9px rgba(34, 197, 94, .8);
+            animation: onlinePulse 1.6s infinite;
+        }
+
+        #ustatop-online-count {
+            color: #ffffff;
+            font-weight: 800;
+        }
+
+        @keyframes onlinePulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: .4; }
+        }
+
+        @media (max-width: 700px) {
+            .online-indicator {
+                margin-left: 8px;
+                padding: 6px 8px;
+                font-size: 10px;
+                gap: 5px;
+            }
+        }
+    </style>
 </head>
 
 <body>
@@ -27,6 +73,13 @@
             <small>OHANGARAN</small>
         </a>
 
+        <!-- ONLINE VISITORS -->
+        <div class="online-indicator" title="Активные посетители сайта">
+            <span class="online-dot"></span>
+            <span id="ustatop-online-count">0</span>
+            <span>онлайн</span>
+        </div>
+
         <nav class="nav" id="mainNav">
             <a href="#home" data-i18n="nav_home">Главная</a>
             <a href="#categories" data-i18n="nav_categories">Категории</a>
@@ -36,7 +89,6 @@
 
         <div class="header-actions">
 
-            <!-- LANGUAGE SWITCH -->
             <div class="language-switch" id="languageSwitch">
                 <button type="button"
                         class="language-option active"
@@ -405,9 +457,14 @@
 
 <div class="toast" id="toast"></div>
 
+<!-- LIBRARIES AND PROJECT SCRIPTS -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="supabase.js"></script>
+
+<!-- ONLINE VISITORS COUNTER -->
+<script src="online.js"></script>
+
 <script src="script.js"></script>
 
 </body>
