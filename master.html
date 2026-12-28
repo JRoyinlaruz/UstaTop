@@ -10,6 +10,12 @@
 
     <link rel="stylesheet" href="./style.css">
 
+    <!-- Leaflet: карта OpenStreetMap -->
+    <link
+        rel="stylesheet"
+        href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    >
+
     <style>
         body {
             background: #08111f;
@@ -211,12 +217,179 @@
             border-radius: 14px;
         }
 
-        .master-orders h3 {
-            margin-bottom: 10px;
+        .orders-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 18px;
         }
 
-        .master-orders p {
+        .orders-heading h3 {
+            font-size: 21px;
+        }
+
+        .refresh-button {
+            padding: 10px 15px;
+            border: 1px solid #247db1;
+            border-radius: 9px;
+            background: #102c45;
+            color: #71d5ff;
+            cursor: pointer;
+            font-weight: 700;
+        }
+
+        .refresh-button:disabled {
+            opacity: .6;
+            cursor: wait;
+        }
+
+        .orders-list {
+            display: grid;
+            gap: 16px;
+        }
+
+        .order-card {
+            background: #101f33;
+            border: 1px solid #29415e;
+            border-radius: 13px;
+            padding: 19px;
+            min-width: 0;
+        }
+
+        .order-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 15px;
+        }
+
+        .order-number {
+            color: #8fa6c1;
+            font-size: 12px;
+            margin-bottom: 6px;
+            overflow-wrap: anywhere;
+        }
+
+        .order-status {
+            display: inline-block;
+            padding: 7px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 800;
+            background: #26364c;
+            color: #d3e4fa;
+        }
+
+        .status-pending {
+            background: #493817;
+            color: #ffd987;
+        }
+
+        .status-accepted {
+            background: #123c32;
+            color: #8ff0c4;
+        }
+
+        .status-rejected,
+        .status-cancelled {
+            background: #3b1821;
+            color: #ffb6c3;
+        }
+
+        .status-completed {
+            background: #173653;
+            color: #8dd8ff;
+        }
+
+        .order-info {
+            display: grid;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .order-info div {
+            overflow-wrap: anywhere;
+            line-height: 1.5;
+        }
+
+        .order-info small {
+            display: block;
+            color: #8fa6c1;
+            margin-bottom: 3px;
+        }
+
+        .order-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 15px;
+        }
+
+        .order-action {
+            padding: 11px 16px;
+            border: none;
+            border-radius: 9px;
+            cursor: pointer;
+            font-weight: 800;
+        }
+
+        .accept-order {
+            background: linear-gradient(135deg, #087bd0, #18b7ed);
+            color: white;
+        }
+
+        .reject-order {
+            background: #351c29;
+            border: 1px solid #8c3448;
+            color: #ffb6c3;
+        }
+
+        .order-action:disabled {
+            opacity: .55;
+            cursor: wait;
+        }
+
+        .order-map {
+            height: 260px;
+            width: 100%;
+            margin-top: 13px;
+            border-radius: 11px;
+            overflow: hidden;
+            border: 1px solid #29415e;
+            z-index: 1;
+        }
+
+        .map-link {
+            display: inline-block;
+            color: #29c5ff;
+            margin-top: 12px;
+            text-decoration: none;
+            font-weight: 700;
+        }
+
+        .map-link:hover {
+            text-decoration: underline;
+        }
+
+        .orders-empty {
+            padding: 22px;
+            text-align: center;
             color: #91a6c1;
+            background: #101f33;
+            border-radius: 10px;
+            line-height: 1.6;
+        }
+
+        .orders-error {
+            color: #ffb6c3;
+            background: #3b1821;
+            border: 1px solid #8c3448;
+            padding: 13px;
+            border-radius: 10px;
             line-height: 1.5;
         }
 
@@ -266,6 +439,18 @@
             .master-title {
                 font-size: 21px;
             }
+
+            .master-orders {
+                padding: 15px;
+            }
+
+            .order-card {
+                padding: 14px;
+            }
+
+            .order-action {
+                flex: 1;
+            }
         }
     </style>
 </head>
@@ -291,7 +476,7 @@
 
     <main class="master-panel">
 
-        <!-- AUTH -->
+        <!-- АВТОРИЗАЦИЯ -->
         <section id="authSection">
 
             <h1 class="master-title">Кабинет мастера</h1>
@@ -304,19 +489,11 @@
             <div class="master-message" id="message"></div>
 
             <div class="master-tabs">
-                <button
-                    class="master-tab active"
-                    id="loginTab"
-                    type="button"
-                >
+                <button class="master-tab active" id="loginTab" type="button">
                     Вход
                 </button>
 
-                <button
-                    class="master-tab"
-                    id="registerTab"
-                    type="button"
-                >
+                <button class="master-tab" id="registerTab" type="button">
                     Регистрация
                 </button>
             </div>
@@ -346,11 +523,7 @@
                     >
                 </div>
 
-                <button
-                    class="master-button"
-                    id="submitBtn"
-                    type="submit"
-                >
+                <button class="master-button" id="submitBtn" type="submit">
                     Войти в кабинет
                 </button>
 
@@ -363,7 +536,7 @@
         </section>
 
 
-        <!-- DASHBOARD -->
+        <!-- ЛИЧНЫЙ КАБИНЕТ -->
         <section class="master-dashboard" id="dashboardSection">
 
             <h1 class="master-title">Мой кабинет</h1>
@@ -380,9 +553,7 @@
 
             <div class="master-profile" id="profileCard" style="display:none">
 
-                <div class="profile-name" id="profileName">
-                    Мастер
-                </div>
+                <div class="profile-name" id="profileName">Мастер</div>
 
                 <div class="profile-category" id="profileCategory">
                     Категория
@@ -419,14 +590,33 @@
 
             </div>
 
-            <div class="master-orders">
-                <h3>Мои заказы</h3>
-                <p>
-                    Здесь будут отображаться новые заявки клиентов,
-                    их адреса, точки на карте и статусы заказов.
+
+            <!-- ЗАКАЗЫ -->
+            <section class="master-orders">
+
+                <div class="orders-heading">
+                    <h3>Мои заказы</h3>
+
+                    <button
+                        type="button"
+                        class="refresh-button"
+                        id="refreshOrdersBtn"
+                    >
+                        ↻ Обновить
+                    </button>
+                </div>
+
+                <p class="master-subtitle" style="margin-bottom:16px">
+                    Здесь отображаются заявки клиентов, адреса и точки на карте.
                 </p>
-                <p>Раздел заказов будет подключён следующим этапом.</p>
-            </div>
+
+                <div id="ordersLoading" class="master-loading">
+                    Загружаем заказы...
+                </div>
+
+                <div id="ordersList" class="orders-list"></div>
+
+            </section>
 
             <a href="./index.html" class="master-back">
                 ← На главную USTATOP
@@ -442,6 +632,9 @@
 <!-- Supabase -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="./supabase.js"></script>
+
+<!-- Leaflet -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
 
 <script>
@@ -467,7 +660,18 @@ document.addEventListener("DOMContentLoaded", async () => {
     const message = document.getElementById("message");
     const dashboardMessage = document.getElementById("dashboardMessage");
 
+    const ordersList = document.getElementById("ordersList");
+    const ordersLoading = document.getElementById("ordersLoading");
+    const refreshOrdersBtn = document.getElementById("refreshOrdersBtn");
+
     let currentMode = "login";
+    let currentMasterId = null;
+    let orderMaps = [];
+
+
+    // =====================================
+    // СООБЩЕНИЯ
+    // =====================================
 
     function showMessage(element, text, type) {
         element.textContent = text;
@@ -479,17 +683,19 @@ document.addEventListener("DOMContentLoaded", async () => {
         element.className = "master-message";
     }
 
+
+    // =====================================
+    // АВТОРИЗАЦИЯ
+    // =====================================
+
     function setLoading(loading) {
         submitBtn.disabled = loading;
 
-        if (loading) {
-            submitBtn.textContent = "Подождите...";
-        } else {
-            submitBtn.textContent =
-                currentMode === "login"
-                    ? "Войти в кабинет"
-                    : "Создать аккаунт";
-        }
+        submitBtn.textContent = loading
+            ? "Подождите..."
+            : currentMode === "login"
+                ? "Войти в кабинет"
+                : "Создать аккаунт";
     }
 
     function showAuth() {
@@ -517,14 +723,13 @@ document.addEventListener("DOMContentLoaded", async () => {
         clearMessage(message);
     }
 
-    loginTab.addEventListener("click", () => {
-        setMode("login");
-    });
+    loginTab.addEventListener("click", () => setMode("login"));
+    registerTab.addEventListener("click", () => setMode("register"));
 
-    registerTab.addEventListener("click", () => {
-        setMode("register");
-    });
 
+    // =====================================
+    // ЗАГРУЗКА ПРОФИЛЯ МАСТЕРА
+    // =====================================
 
     async function loadMasterProfile() {
 
@@ -540,7 +745,6 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         const user = userResult.user;
 
-        // Привязка аккаунта к одобренному мастеру
         const { data: masterId, error: claimError } =
             await supabase.rpc("claim_master_account");
 
@@ -552,7 +756,8 @@ document.addEventListener("DOMContentLoaded", async () => {
             throw new Error("Профиль мастера не найден.");
         }
 
-        // Получаем профиль мастера
+        currentMasterId = masterId;
+
         const { data: master, error: masterError } =
             await supabase
                 .from("masters")
@@ -592,13 +797,427 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
 
+    // =====================================
+    // ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ ЗАКАЗОВ
+    // =====================================
+
+    function createElement(tag, className, text) {
+        const element = document.createElement(tag);
+
+        if (className) {
+            element.className = className;
+        }
+
+        if (text !== undefined && text !== null) {
+            element.textContent = text;
+        }
+
+        return element;
+    }
+
+    function addInfo(container, label, value) {
+        const wrapper = createElement("div", "order-info-item");
+        const small = createElement("small", "", label);
+        const strong = createElement("strong", "", value || "—");
+
+        wrapper.append(small, strong);
+        container.appendChild(wrapper);
+    }
+
+    function getStatusInfo(status) {
+
+        const statuses = {
+            pending: ["Ожидает ответа", "status-pending"],
+            accepted: ["Принят", "status-accepted"],
+            rejected: ["Отклонён", "status-rejected"],
+            completed: ["Завершён", "status-completed"],
+            cancelled: ["Отменён", "status-cancelled"]
+        };
+
+        return statuses[status] || ["Неизвестный статус", ""];
+    }
+
+    function formatDate(value) {
+        if (!value) return "—";
+
+        const date = new Date(value);
+
+        if (Number.isNaN(date.getTime())) return "—";
+
+        return date.toLocaleString("ru-RU");
+    }
+
+    function destroyOrderMaps() {
+        orderMaps.forEach(map => {
+            try {
+                map.remove();
+            } catch (error) {
+                console.warn("Map cleanup:", error);
+            }
+        });
+
+        orderMaps = [];
+    }
+
+
+    // =====================================
+    // ПОКАЗ КАРТЫ ПРИНЯТОГО ЗАКАЗА
+    // =====================================
+
+    function createOrderMap(container, latitude, longitude, orderId) {
+
+        if (!window.L) {
+            container.textContent = "Не удалось загрузить карту.";
+            return;
+        }
+
+        const map = L.map(container).setView(
+            [latitude, longitude],
+            16
+        );
+
+        L.tileLayer(
+            "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+            {
+                maxZoom: 19,
+                attribution: "&copy; OpenStreetMap"
+            }
+        ).addTo(map);
+
+        L.marker([latitude, longitude])
+            .addTo(map)
+            .bindPopup("Местоположение клиента");
+
+        orderMaps.push(map);
+
+        setTimeout(() => map.invalidateSize(), 200);
+    }
+
+
+    // =====================================
+    // ПОЛУЧЕНИЕ АДРЕСА ПРИНЯТОГО ЗАКАЗА
+    // =====================================
+
+    async function loadOrderLocation(orderId, card) {
+
+        const locationBlock = createElement("div");
+        locationBlock.appendChild(
+            createElement("p", "master-loading", "Загружаем местоположение...")
+        );
+
+        card.appendChild(locationBlock);
+
+        const { data: location, error } = await supabase
+            .from("order_locations")
+            .select("address, latitude, longitude")
+            .eq("order_id", orderId)
+            .maybeSingle();
+
+        locationBlock.replaceChildren();
+
+        if (error) {
+            locationBlock.appendChild(
+                createElement(
+                    "p",
+                    "orders-error",
+                    "Не удалось загрузить местоположение: " + error.message
+                )
+            );
+            return;
+        }
+
+        if (!location) {
+            locationBlock.appendChild(
+                createElement(
+                    "p",
+                    "master-loading",
+                    "Координаты для этого заказа не найдены."
+                )
+            );
+            return;
+        }
+
+        const address = createElement(
+            "div",
+            "order-info"
+        );
+
+        addInfo(address, "Адрес клиента", location.address);
+
+        locationBlock.appendChild(address);
+
+        const mapContainer = createElement("div", "order-map");
+
+        locationBlock.appendChild(mapContainer);
+
+        createOrderMap(
+            mapContainer,
+            Number(location.latitude),
+            Number(location.longitude),
+            orderId
+        );
+
+        const mapUrl =
+            "https://www.google.com/maps?q=" +
+            encodeURIComponent(location.latitude + "," + location.longitude);
+
+        const mapLink = createElement(
+            "a",
+            "map-link",
+            "Открыть точку в Google Maps ↗"
+        );
+
+        mapLink.href = mapUrl;
+        mapLink.target = "_blank";
+        mapLink.rel = "noopener noreferrer";
+
+        locationBlock.appendChild(mapLink);
+    }
+
+
+    // =====================================
+    // ПРИНЯТЬ ИЛИ ОТКЛОНИТЬ ЗАКАЗ
+    // =====================================
+
+    async function respondToOrder(orderId, decision, button) {
+
+        const actionText =
+            decision === "accepted" ? "Принять" : "Отклонить";
+
+        if (!confirm(
+            decision === "accepted"
+                ? "Вы действительно хотите принять этот заказ?"
+                : "Вы действительно хотите отклонить этот заказ?"
+        )) {
+            return;
+        }
+
+        button.disabled = true;
+        button.textContent = "Обработка...";
+
+        try {
+
+            const { data, error } = await supabase.rpc(
+                "master_respond_to_order",
+                {
+                    p_order_id: orderId,
+                    p_decision: decision
+                }
+            );
+
+            if (error) {
+                throw error;
+            }
+
+            if (data !== true) {
+                throw new Error("Не удалось изменить статус заказа.");
+            }
+
+            showMessage(
+                dashboardMessage,
+                decision === "accepted"
+                    ? "Заказ принят. Теперь доступно местоположение клиента."
+                    : "Заказ отклонён.",
+                "success"
+            );
+
+            await loadMasterOrders();
+
+        } catch (error) {
+
+            showMessage(
+                dashboardMessage,
+                error.message || "Ошибка обработки заказа.",
+                "error"
+            );
+
+            button.disabled = false;
+            button.textContent = actionText;
+        }
+    }
+
+
+    // =====================================
+    // СОЗДАНИЕ КАРТОЧКИ ЗАКАЗА
+    // =====================================
+
+    async function createOrderCard(order) {
+
+        const card = createElement("article", "order-card");
+
+        const top = createElement("div", "order-top");
+
+        const numberBlock = createElement("div");
+
+        numberBlock.appendChild(
+            createElement(
+                "div",
+                "order-number",
+                "ЗАКАЗ № " + order.id
+            )
+        );
+
+        numberBlock.appendChild(
+            createElement(
+                "div",
+                "",
+                "Создан: " + formatDate(order.created_at)
+            )
+        );
+
+        const [statusText, statusClass] = getStatusInfo(order.status);
+
+        const status = createElement(
+            "span",
+            "order-status " + statusClass,
+            statusText
+        );
+
+        top.append(numberBlock, status);
+        card.appendChild(top);
+
+        const info = createElement("div", "order-info");
+
+        addInfo(info, "Имя клиента", order.client_name);
+        addInfo(info, "Телефон клиента", order.client_phone);
+        addInfo(info, "Описание заказа", order.description);
+        addInfo(info, "Дата заказа", formatDate(order.created_at));
+
+        card.appendChild(info);
+
+        if (order.status === "pending") {
+
+            const actions = createElement("div", "order-actions");
+
+            const acceptButton = createElement(
+                "button",
+                "order-action accept-order",
+                "✓ Принять заказ"
+            );
+
+            acceptButton.type = "button";
+
+            acceptButton.addEventListener("click", () => {
+                respondToOrder(order.id, "accepted", acceptButton);
+            });
+
+            const rejectButton = createElement(
+                "button",
+                "order-action reject-order",
+                "✕ Отклонить"
+            );
+
+            rejectButton.type = "button";
+
+            rejectButton.addEventListener("click", () => {
+                respondToOrder(order.id, "rejected", rejectButton);
+            });
+
+            actions.append(acceptButton, rejectButton);
+            card.appendChild(actions);
+        }
+
+        // Адрес и карта доступны только после принятия заказа.
+        if (order.status === "accepted") {
+            await loadOrderLocation(order.id, card);
+        }
+
+        return card;
+    }
+
+
+    // =====================================
+    // ЗАГРУЗКА ЗАКАЗОВ МАСТЕРА
+    // =====================================
+
+    async function loadMasterOrders() {
+
+        if (!currentMasterId) return;
+
+        ordersLoading.style.display = "block";
+        ordersLoading.textContent = "Загружаем заказы...";
+
+        ordersList.replaceChildren();
+
+        destroyOrderMaps();
+
+        refreshOrdersBtn.disabled = true;
+
+        try {
+
+            const { data: orders, error } = await supabase
+                .from("orders")
+                .select(`
+                    id,
+                    client_name,
+                    client_phone,
+                    description,
+                    status,
+                    created_at
+                `)
+                .eq("master_id", currentMasterId)
+                .order("created_at", { ascending: false });
+
+            if (error) {
+                throw error;
+            }
+
+            ordersLoading.style.display = "none";
+
+            if (!orders || orders.length === 0) {
+
+                ordersList.appendChild(
+                    createElement(
+                        "div",
+                        "orders-empty",
+                        "Пока заказов нет. Когда клиент отправит заявку именно вам, она появится здесь."
+                    )
+                );
+
+                return;
+            }
+
+            for (const order of orders) {
+
+                const card = await createOrderCard(order);
+                ordersList.appendChild(card);
+            }
+
+        } catch (error) {
+
+            ordersLoading.style.display = "none";
+
+            ordersList.appendChild(
+                createElement(
+                    "div",
+                    "orders-error",
+                    "Ошибка загрузки заказов: " + error.message
+                )
+            );
+
+        } finally {
+            refreshOrdersBtn.disabled = false;
+        }
+    }
+
+
+    refreshOrdersBtn.addEventListener("click", loadMasterOrders);
+
+
+    // =====================================
+    // ОТКРЫТИЕ КАБИНЕТА
+    // =====================================
+
     async function openMasterCabinet() {
 
         showDashboard();
         clearMessage(dashboardMessage);
 
         try {
+
             await loadMasterProfile();
+            await loadMasterOrders();
+
         } catch (error) {
 
             showMessage(
@@ -611,6 +1230,10 @@ document.addEventListener("DOMContentLoaded", async () => {
         }
     }
 
+
+    // =====================================
+    // РЕГИСТРАЦИЯ И ВХОД
+    // =====================================
 
     authForm.addEventListener("submit", async (event) => {
 
@@ -644,15 +1267,12 @@ document.addEventListener("DOMContentLoaded", async () => {
 
             if (currentMode === "register") {
 
-                const { data, error } =
-                    await supabase.auth.signUp({
-                        email,
-                        password
-                    });
+                const { data, error } = await supabase.auth.signUp({
+                    email,
+                    password
+                });
 
-                if (error) {
-                    throw error;
-                }
+                if (error) throw error;
 
                 if (!data.session) {
 
@@ -672,15 +1292,12 @@ document.addEventListener("DOMContentLoaded", async () => {
 
             } else {
 
-                const { error } =
-                    await supabase.auth.signInWithPassword({
-                        email,
-                        password
-                    });
+                const { error } = await supabase.auth.signInWithPassword({
+                    email,
+                    password
+                });
 
-                if (error) {
-                    throw error;
-                }
+                if (error) throw error;
 
                 await openMasterCabinet();
             }
@@ -700,27 +1317,34 @@ document.addEventListener("DOMContentLoaded", async () => {
     });
 
 
+    // =====================================
+    // ВЫХОД
+    // =====================================
+
     logoutBtn.addEventListener("click", async () => {
 
         const { error } = await supabase.auth.signOut();
 
         if (error) {
-            showMessage(
-                dashboardMessage,
-                error.message,
-                "error"
-            );
+            showMessage(dashboardMessage, error.message, "error");
             return;
         }
+
+        currentMasterId = null;
+        destroyOrderMaps();
 
         showAuth();
         authForm.reset();
         clearMessage(message);
+        clearMessage(dashboardMessage);
         setMode("login");
     });
 
 
-    // Проверяем существующую сессию
+    // =====================================
+    // ПРОВЕРКА СЕССИИ
+    // =====================================
+
     if (!supabase) {
 
         showMessage(
@@ -732,8 +1356,13 @@ document.addEventListener("DOMContentLoaded", async () => {
         return;
     }
 
-    const { data: sessionData } =
+    const { data: sessionData, error: sessionError } =
         await supabase.auth.getSession();
+
+    if (sessionError) {
+        showMessage(message, sessionError.message, "error");
+        return;
+    }
 
     if (sessionData.session) {
         await openMasterCabinet();
