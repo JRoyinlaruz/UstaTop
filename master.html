@@ -1,0 +1,746 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#08111f">
+
+    <title>USTATOP — Кабинет мастера</title>
+
+    <link rel="stylesheet" href="./style.css">
+
+    <style>
+        body {
+            background: #08111f;
+            color: #eaf2ff;
+            min-height: 100vh;
+        }
+
+        .master-container {
+            width: min(1100px, 92%);
+            margin: 45px auto;
+        }
+
+        .master-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .master-logo {
+            font-size: 25px;
+            font-weight: 900;
+            letter-spacing: 1px;
+        }
+
+        .master-logo span {
+            color: #29c5ff;
+        }
+
+        .master-panel {
+            background: #101d30;
+            border: 1px solid #203751;
+            border-radius: 18px;
+            padding: 28px;
+            box-shadow: 0 15px 45px rgba(0,0,0,.2);
+        }
+
+        .master-title {
+            font-size: 25px;
+            margin-bottom: 8px;
+        }
+
+        .master-subtitle {
+            color: #91a6c1;
+            margin-bottom: 25px;
+            line-height: 1.5;
+        }
+
+        .master-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 22px;
+        }
+
+        .master-tab {
+            flex: 1;
+            padding: 13px;
+            border: 1px solid #29415e;
+            background: #0b1728;
+            color: #9eb2cc;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .master-tab.active {
+            color: white;
+            background: #1265a6;
+            border-color: #28baff;
+        }
+
+        .master-form {
+            display: grid;
+            gap: 15px;
+        }
+
+        .master-form label {
+            display: block;
+            color: #b8c9df;
+            font-size: 13px;
+            margin-bottom: 7px;
+        }
+
+        .master-form input {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 14px;
+            background: #081525;
+            border: 1px solid #29415e;
+            border-radius: 10px;
+            color: white;
+            outline: none;
+            font-size: 15px;
+        }
+
+        .master-form input:focus {
+            border-color: #28baff;
+        }
+
+        .master-button {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #087bd0, #18b7ed);
+            color: white;
+            font-size: 15px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .master-button:hover {
+            filter: brightness(1.12);
+        }
+
+        .master-button:disabled {
+            opacity: .6;
+            cursor: wait;
+        }
+
+        .master-message {
+            display: none;
+            padding: 13px;
+            border-radius: 10px;
+            font-size: 14px;
+            line-height: 1.5;
+            margin-bottom: 15px;
+            overflow-wrap: anywhere;
+        }
+
+        .master-message.error {
+            display: block;
+            background: #3b1821;
+            border: 1px solid #8c3448;
+            color: #ffb6c3;
+        }
+
+        .master-message.success {
+            display: block;
+            background: #123326;
+            border: 1px solid #237c55;
+            color: #9af0c0;
+        }
+
+        .master-dashboard {
+            display: none;
+        }
+
+        .master-profile {
+            background: #0b1728;
+            border: 1px solid #29415e;
+            border-radius: 14px;
+            padding: 22px;
+            margin-top: 20px;
+        }
+
+        .profile-name {
+            font-size: 24px;
+            font-weight: 800;
+            margin-bottom: 8px;
+        }
+
+        .profile-category {
+            color: #29c5ff;
+            font-weight: 700;
+            margin-bottom: 18px;
+        }
+
+        .profile-info {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .profile-item {
+            padding: 14px;
+            background: #101f33;
+            border-radius: 10px;
+        }
+
+        .profile-item small {
+            display: block;
+            color: #8fa6c1;
+            margin-bottom: 6px;
+        }
+
+        .profile-item strong {
+            overflow-wrap: anywhere;
+        }
+
+        .master-orders {
+            margin-top: 25px;
+            padding: 22px;
+            background: #0b1728;
+            border: 1px solid #29415e;
+            border-radius: 14px;
+        }
+
+        .master-orders h3 {
+            margin-bottom: 10px;
+        }
+
+        .master-orders p {
+            color: #91a6c1;
+            line-height: 1.5;
+        }
+
+        .master-logout {
+            padding: 10px 17px;
+            border: 1px solid #8c3448;
+            border-radius: 9px;
+            background: transparent;
+            color: #ffb6c3;
+            cursor: pointer;
+            font-weight: 700;
+        }
+
+        .master-back {
+            display: inline-block;
+            color: #29c5ff;
+            text-decoration: none;
+            margin-top: 22px;
+        }
+
+        .master-back:hover {
+            text-decoration: underline;
+        }
+
+        .master-loading {
+            color: #91a6c1;
+            padding: 15px 0;
+        }
+
+        @media (max-width: 600px) {
+            .master-container {
+                margin: 22px auto;
+            }
+
+            .master-panel {
+                padding: 19px;
+            }
+
+            .master-header {
+                align-items: flex-start;
+            }
+
+            .profile-info {
+                grid-template-columns: 1fr;
+            }
+
+            .master-title {
+                font-size: 21px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="master-container">
+
+    <header class="master-header">
+        <div class="master-logo">
+            USTA<span>TOP</span>
+        </div>
+
+        <button
+            class="master-logout"
+            id="logoutBtn"
+            style="display:none"
+            type="button"
+        >
+            Выйти
+        </button>
+    </header>
+
+    <main class="master-panel">
+
+        <!-- AUTH -->
+        <section id="authSection">
+
+            <h1 class="master-title">Кабинет мастера</h1>
+
+            <p class="master-subtitle">
+                Войдите или создайте аккаунт, чтобы управлять
+                своим профилем и получать заказы USTATOP.
+            </p>
+
+            <div class="master-message" id="message"></div>
+
+            <div class="master-tabs">
+                <button
+                    class="master-tab active"
+                    id="loginTab"
+                    type="button"
+                >
+                    Вход
+                </button>
+
+                <button
+                    class="master-tab"
+                    id="registerTab"
+                    type="button"
+                >
+                    Регистрация
+                </button>
+            </div>
+
+            <form class="master-form" id="authForm">
+
+                <div>
+                    <label for="email">Email из заявки мастера</label>
+                    <input
+                        type="email"
+                        id="email"
+                        placeholder="example@gmail.com"
+                        autocomplete="email"
+                        required
+                    >
+                </div>
+
+                <div>
+                    <label for="password">Пароль</label>
+                    <input
+                        type="password"
+                        id="password"
+                        placeholder="Минимум 8 символов"
+                        autocomplete="new-password"
+                        minlength="8"
+                        required
+                    >
+                </div>
+
+                <button
+                    class="master-button"
+                    id="submitBtn"
+                    type="submit"
+                >
+                    Войти в кабинет
+                </button>
+
+            </form>
+
+            <a href="./index.html" class="master-back">
+                ← Вернуться на главную
+            </a>
+
+        </section>
+
+
+        <!-- DASHBOARD -->
+        <section class="master-dashboard" id="dashboardSection">
+
+            <h1 class="master-title">Мой кабинет</h1>
+
+            <p class="master-subtitle">
+                Добро пожаловать в USTATOP!
+            </p>
+
+            <div class="master-message" id="dashboardMessage"></div>
+
+            <div id="profileLoading" class="master-loading">
+                Загружаем профиль...
+            </div>
+
+            <div class="master-profile" id="profileCard" style="display:none">
+
+                <div class="profile-name" id="profileName">
+                    Мастер
+                </div>
+
+                <div class="profile-category" id="profileCategory">
+                    Категория
+                </div>
+
+                <div class="profile-info">
+
+                    <div class="profile-item">
+                        <small>Телефон</small>
+                        <strong id="profilePhone">—</strong>
+                    </div>
+
+                    <div class="profile-item">
+                        <small>Город</small>
+                        <strong id="profileCity">—</strong>
+                    </div>
+
+                    <div class="profile-item">
+                        <small>Опыт работы</small>
+                        <strong id="profileExperience">—</strong>
+                    </div>
+
+                    <div class="profile-item">
+                        <small>Email аккаунта</small>
+                        <strong id="profileEmail">—</strong>
+                    </div>
+
+                </div>
+
+                <div class="profile-item" style="margin-top:15px">
+                    <small>Описание услуг</small>
+                    <strong id="profileDescription">—</strong>
+                </div>
+
+            </div>
+
+            <div class="master-orders">
+                <h3>Мои заказы</h3>
+                <p>
+                    Здесь будут отображаться новые заявки клиентов,
+                    их адреса, точки на карте и статусы заказов.
+                </p>
+                <p>Раздел заказов будет подключён следующим этапом.</p>
+            </div>
+
+            <a href="./index.html" class="master-back">
+                ← На главную USTATOP
+            </a>
+
+        </section>
+
+    </main>
+
+</div>
+
+
+<!-- Supabase -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./supabase.js"></script>
+
+
+<script>
+"use strict";
+
+document.addEventListener("DOMContentLoaded", async () => {
+
+    const supabase = window.supabaseClient;
+
+    const authSection = document.getElementById("authSection");
+    const dashboardSection = document.getElementById("dashboardSection");
+
+    const authForm = document.getElementById("authForm");
+    const emailInput = document.getElementById("email");
+    const passwordInput = document.getElementById("password");
+
+    const loginTab = document.getElementById("loginTab");
+    const registerTab = document.getElementById("registerTab");
+
+    const submitBtn = document.getElementById("submitBtn");
+    const logoutBtn = document.getElementById("logoutBtn");
+
+    const message = document.getElementById("message");
+    const dashboardMessage = document.getElementById("dashboardMessage");
+
+    let currentMode = "login";
+
+    function showMessage(element, text, type) {
+        element.textContent = text;
+        element.className = "master-message " + type;
+    }
+
+    function clearMessage(element) {
+        element.textContent = "";
+        element.className = "master-message";
+    }
+
+    function setLoading(loading) {
+        submitBtn.disabled = loading;
+
+        if (loading) {
+            submitBtn.textContent = "Подождите...";
+        } else {
+            submitBtn.textContent =
+                currentMode === "login"
+                    ? "Войти в кабинет"
+                    : "Создать аккаунт";
+        }
+    }
+
+    function showAuth() {
+        authSection.style.display = "block";
+        dashboardSection.style.display = "none";
+        logoutBtn.style.display = "none";
+    }
+
+    function showDashboard() {
+        authSection.style.display = "none";
+        dashboardSection.style.display = "block";
+        logoutBtn.style.display = "inline-block";
+    }
+
+    function setMode(mode) {
+        currentMode = mode;
+
+        loginTab.classList.toggle("active", mode === "login");
+        registerTab.classList.toggle("active", mode === "register");
+
+        passwordInput.autocomplete =
+            mode === "login" ? "current-password" : "new-password";
+
+        setLoading(false);
+        clearMessage(message);
+    }
+
+    loginTab.addEventListener("click", () => {
+        setMode("login");
+    });
+
+    registerTab.addEventListener("click", () => {
+        setMode("register");
+    });
+
+
+    async function loadMasterProfile() {
+
+        document.getElementById("profileLoading").style.display = "block";
+        document.getElementById("profileCard").style.display = "none";
+
+        const { data: userResult, error: userError } =
+            await supabase.auth.getUser();
+
+        if (userError || !userResult.user) {
+            throw new Error("Не удалось определить аккаунт пользователя.");
+        }
+
+        const user = userResult.user;
+
+        // Привязка аккаунта к одобренному мастеру
+        const { data: masterId, error: claimError } =
+            await supabase.rpc("claim_master_account");
+
+        if (claimError) {
+            throw new Error(claimError.message);
+        }
+
+        if (!masterId) {
+            throw new Error("Профиль мастера не найден.");
+        }
+
+        // Получаем профиль мастера
+        const { data: master, error: masterError } =
+            await supabase
+                .from("masters")
+                .select("id, full_name, phone, city, category, description, experience")
+                .eq("id", masterId)
+                .single();
+
+        if (masterError || !master) {
+            throw new Error("Не удалось загрузить профиль мастера.");
+        }
+
+        document.getElementById("profileName").textContent =
+            master.full_name || "Мастер";
+
+        document.getElementById("profileCategory").textContent =
+            master.category || "Категория не указана";
+
+        document.getElementById("profilePhone").textContent =
+            master.phone || "Не указан";
+
+        document.getElementById("profileCity").textContent =
+            master.city || "Ахангаран";
+
+        document.getElementById("profileExperience").textContent =
+            master.experience != null
+                ? master.experience + " лет"
+                : "Не указан";
+
+        document.getElementById("profileEmail").textContent =
+            user.email || "—";
+
+        document.getElementById("profileDescription").textContent =
+            master.description || "Описание пока отсутствует.";
+
+        document.getElementById("profileLoading").style.display = "none";
+        document.getElementById("profileCard").style.display = "block";
+    }
+
+
+    async function openMasterCabinet() {
+
+        showDashboard();
+        clearMessage(dashboardMessage);
+
+        try {
+            await loadMasterProfile();
+        } catch (error) {
+
+            showMessage(
+                dashboardMessage,
+                error.message || "Ошибка загрузки профиля.",
+                "error"
+            );
+
+            document.getElementById("profileLoading").style.display = "none";
+        }
+    }
+
+
+    authForm.addEventListener("submit", async (event) => {
+
+        event.preventDefault();
+
+        if (!supabase) {
+            showMessage(
+                message,
+                "Supabase не подключён. Проверьте файл supabase.js.",
+                "error"
+            );
+            return;
+        }
+
+        const email = emailInput.value.trim().toLowerCase();
+        const password = passwordInput.value;
+
+        if (password.length < 8) {
+            showMessage(
+                message,
+                "Пароль должен содержать минимум 8 символов.",
+                "error"
+            );
+            return;
+        }
+
+        clearMessage(message);
+        setLoading(true);
+
+        try {
+
+            if (currentMode === "register") {
+
+                const { data, error } =
+                    await supabase.auth.signUp({
+                        email,
+                        password
+                    });
+
+                if (error) {
+                    throw error;
+                }
+
+                if (!data.session) {
+
+                    showMessage(
+                        message,
+                        "Аккаунт создан! Проверьте почту, подтвердите email, затем вернитесь сюда и войдите в кабинет.",
+                        "success"
+                    );
+
+                    setMode("login");
+                    passwordInput.value = "";
+
+                    return;
+                }
+
+                await openMasterCabinet();
+
+            } else {
+
+                const { error } =
+                    await supabase.auth.signInWithPassword({
+                        email,
+                        password
+                    });
+
+                if (error) {
+                    throw error;
+                }
+
+                await openMasterCabinet();
+            }
+
+        } catch (error) {
+
+            showMessage(
+                message,
+                error.message || "Произошла ошибка. Попробуйте ещё раз.",
+                "error"
+            );
+
+        } finally {
+            setLoading(false);
+        }
+
+    });
+
+
+    logoutBtn.addEventListener("click", async () => {
+
+        const { error } = await supabase.auth.signOut();
+
+        if (error) {
+            showMessage(
+                dashboardMessage,
+                error.message,
+                "error"
+            );
+            return;
+        }
+
+        showAuth();
+        authForm.reset();
+        clearMessage(message);
+        setMode("login");
+    });
+
+
+    // Проверяем существующую сессию
+    if (!supabase) {
+
+        showMessage(
+            message,
+            "Supabase не подключён. Проверьте supabase.js.",
+            "error"
+        );
+
+        return;
+    }
+
+    const { data: sessionData } =
+        await supabase.auth.getSession();
+
+    if (sessionData.session) {
+        await openMasterCabinet();
+    }
+
+});
+</script>
+
+</body>
+</html>
