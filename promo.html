@@ -1,0 +1,245 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#08111f">
+<title>USTATOP — Найди своего мастера</title>
+<meta name="description" content="USTATOP — платформа поиска мастеров и услуг в Охангароне. Найдите мастера или разместите свои услуги.">
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+font-family:Arial,sans-serif;
+background:#08111f;color:#fff;
+line-height:1.6
+}
+header{
+padding:20px 7%;
+display:flex;justify-content:space-between;
+align-items:center;border-bottom:1px solid #1b2b40
+}
+.logo{font-size:27px;font-weight:900;color:#28baff}
+nav{display:flex;gap:20px;align-items:center}
+a{color:inherit;text-decoration:none}
+.lang{
+background:#14243a;color:#fff;
+border:1px solid #29415c;padding:9px 14px;
+border-radius:9px;cursor:pointer
+}
+.hero{
+padding:85px 7% 75px;text-align:center;
+background:radial-gradient(ellipse at top,#12365b,#08111f 65%)
+}
+.tag{
+display:inline-block;color:#50c7ff;
+background:#102b43;padding:7px 15px;
+border-radius:30px;margin-bottom:20px
+}
+h1{font-size:clamp(36px,6vw,65px);line-height:1.12;
+max-width:850px;margin:0 auto 22px}
+h1 span{color:#29baff}
+.hero p{max-width:650px;margin:0 auto 30px;
+color:#b6c7d9;font-size:18px}
+.buttons{display:flex;justify-content:center;
+gap:14px;flex-wrap:wrap}
+.btn{
+padding:14px 25px;border-radius:10px;
+font-weight:bold;display:inline-block;
+transition:.2s
+}
+.primary{background:#13a8ed;color:#061321}
+.secondary{border:1px solid #3985b2;color:#fff}
+.btn:hover{transform:translateY(-3px)}
+section{padding:65px 7%}
+.section-title{text-align:center;font-size:32px;margin-bottom:12px}
+.section-sub{text-align:center;color:#9eb1c5;margin-bottom:35px}
+.grid{
+display:grid;grid-template-columns:repeat(3,1fr);
+gap:18px;max-width:1050px;margin:auto
+}
+.item{
+background:#101e30;border:1px solid #203850;
+padding:25px;border-radius:16px
+}
+.item .emoji{font-size:32px}
+.item h3{margin:10px 0}
+.item p{color:#aabbd0;font-size:14px}
+.steps{max-width:850px;margin:auto}
+.step{
+display:flex;gap:18px;align-items:flex-start;
+padding:20px 0;border-bottom:1px solid #203047
+}
+.number{
+background:#123e5e;color:#55caff;
+min-width:40px;height:40px;border-radius:50%;
+display:grid;place-items:center;font-weight:bold
+}
+.cta{
+text-align:center;background:#10243a;
+border:1px solid #25425e;border-radius:20px;
+max-width:1000px;margin:auto;padding:45px 20px
+}
+.cta p{color:#b5c7d9;margin:10px auto 25px}
+footer{
+text-align:center;padding:30px 7%;
+color:#8397ad;border-top:1px solid #1c2b3e
+}
+footer a{color:#42bfff}
+@media(max-width:700px){
+header{padding:16px 5%}
+nav{gap:10px}
+.grid{grid-template-columns:1fr}
+.hero{padding:65px 6%}
+section{padding:50px 6%}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<a class="logo" href="./">USTATOP</a>
+<nav>
+<a href="#services" data-ru="Услуги" data-uz="Xizmatlar">Услуги</a>
+<a href="#about" data-ru="О проекте" data-uz="Loyiha haqida">О проекте</a>
+<button class="lang" id="lang">UZ</button>
+</nav>
+</header>
+
+<main>
+<div class="hero">
+<div class="tag" data-ru="Сервис услуг в Охангароне"
+data-uz="Ohangarondagi xizmatlar platformasi">
+Сервис услуг в Охангароне
+</div>
+
+<h1 data-ru="Нужен мастер? <span>Найди его с USTATOP!</span>"
+data-uz="Usta kerakmi? <span>USTATOP orqali toping!</span>">
+Нужен мастер? <span>Найди его с USTATOP!</span>
+</h1>
+
+<p data-ru="Ищите специалистов для дома, ремонта и других задач. Выбирайте мастера и отправляйте заказ онлайн."
+data-uz="Uy, ta'mirlash va boshqa ishlar uchun ustalarni toping. Ustani tanlang va buyurtma yuboring.">
+Ищите специалистов для дома, ремонта и других задач. Выбирайте мастера и отправляйте заказ онлайн.
+</p>
+
+<div class="buttons">
+<a class="btn primary" href="https://jroyinlaruz.github.io/UstaTop/"
+data-ru="Найти мастера →" data-uz="Usta topish →">
+Найти мастера →
+</a>
+<a class="btn secondary" href="https://jroyinlaruz.github.io/UstaTop/master.html"
+data-ru="Я мастер — присоединиться" data-uz="Men ustaman — qo‘shilish">
+Я мастер — присоединиться
+</a>
+</div>
+</div>
+
+<section id="services">
+<h2 class="section-title" data-ru="Какие услуги можно найти?"
+data-uz="Qanday xizmatlarni topish mumkin?">Какие услуги можно найти?</h2>
+<p class="section-sub" data-ru="Основные направления услуг"
+data-uz="Asosiy xizmat yo‘nalishlari">Основные направления услуг</p>
+
+<div class="grid">
+<div class="item"><div class="emoji">🔧</div>
+<h3 data-ru="Сантехника" data-uz="Santexnika">Сантехника</h3>
+<p data-ru="Поиск специалистов по сантехническим работам."
+data-uz="Santexnika ishlari bo‘yicha ustalarni toping.">Поиск специалистов по сантехническим работам.</p></div>
+
+<div class="item"><div class="emoji">⚡</div>
+<h3 data-ru="Электрика" data-uz="Elektrik">Электрика</h3>
+<p data-ru="Специалисты по электромонтажным работам."
+data-uz="Elektr ishlari bo‘yicha mutaxassislar.">Специалисты по электромонтажным работам.</p></div>
+
+<div class="item"><div class="emoji">🏠</div>
+<h3 data-ru="Ремонт и строительство" data-uz="Ta'mirlash va qurilish">Ремонт и строительство</h3>
+<p data-ru="Мастера для ремонта дома и помещений."
+data-uz="Uy va binolarni ta'mirlash ustalari.">Мастера для ремонта дома и помещений.</p></div>
+
+<div class="item"><div class="emoji">🚗</div>
+<h3 data-ru="Автоуслуги" data-uz="Avtoxizmatlar">Автоуслуги</h3>
+<p data-ru="Специалисты для обслуживания автомобилей."
+data-uz="Avtomobillarga xizmat ko‘rsatish.">Специалисты для обслуживания автомобилей.</p></div>
+
+<div class="item"><div class="emoji">🧹</div>
+<h3 data-ru="Уборка" data-uz="Tozalash">Уборка</h3>
+<p data-ru="Помощь в уборке и бытовых задачах."
+data-uz="Tozalash va uy yumushlarida yordam.">Помощь в уборке и бытовых задачах.</p></div>
+
+<div class="item"><div class="emoji">🛠️</div>
+<h3 data-ru="Другие услуги" data-uz="Boshqa xizmatlar">Другие услуги</h3>
+<p data-ru="Находите специалистов для разных задач."
+data-uz="Turli ishlar uchun mutaxassislarni toping.">Находите специалистов для разных задач.</p></div>
+</div>
+</section>
+
+<section id="about">
+<h2 class="section-title" data-ru="Как работает USTATOP?"
+data-uz="USTATOP qanday ishlaydi?">Как работает USTATOP?</h2>
+<p class="section-sub" data-ru="Всего несколько простых шагов"
+data-uz="Bir necha oddiy qadam">Всего несколько простых шагов</p>
+
+<div class="steps">
+<div class="step"><div class="number">1</div>
+<div><h3 data-ru="Найдите мастера" data-uz="Ustani toping">Найдите мастера</h3>
+<p data-ru="Выберите нужную категорию и специалиста."
+data-uz="Kerakli xizmat turini va mutaxassisni tanlang.">Выберите нужную категорию и специалиста.</p></div></div>
+
+<div class="step"><div class="number">2</div>
+<div><h3 data-ru="Оформите заказ" data-uz="Buyurtma yuboring">Оформите заказ</h3>
+<p data-ru="Опишите задачу и укажите местоположение."
+data-uz="Ishni tushuntiring va manzilingizni ko‘rsating.">Опишите задачу и укажите местоположение.</p></div></div>
+
+<div class="step"><div class="number">3</div>
+<div><h3 data-ru="Дождитесь ответа мастера" data-uz="Ustaning javobini kuting">Дождитесь ответа мастера</h3>
+<p data-ru="Мастер сможет принять или отклонить заказ."
+data-uz="Usta buyurtmani qabul qilishi yoki rad etishi mumkin.">Мастер сможет принять или отклонить заказ.</p></div></div>
+</div>
+</section>
+
+<section>
+<div class="cta">
+<h2 data-ru="Начните пользоваться USTATOP!"
+data-uz="USTATOP'dan foydalanishni boshlang!">Начните пользоваться USTATOP!</h2>
+<p data-ru="Ищите мастеров или присоединяйтесь к платформе в качестве специалиста."
+data-uz="Ustalarni qidiring yoki mutaxassis sifatida platformaga qo‘shiling.">
+Ищите мастеров или присоединяйтесь к платформе в качестве специалиста.
+</p>
+<div class="buttons">
+<a class="btn primary" href="https://jroyinlaruz.github.io/UstaTop/"
+data-ru="Перейти на сайт" data-uz="Saytga o'tish">Перейти на сайт</a>
+<a class="btn secondary" href="https://jroyinlaruz.github.io/UstaTop/master.html"
+data-ru="Кабинет мастера" data-uz="Usta kabineti">Кабинет мастера</a>
+</div>
+</div>
+</section>
+</main>
+
+<footer>
+<strong>USTATOP</strong>
+<p data-ru="Платформа поиска мастеров в Охангароне."
+data-uz="Ohangaronda ustalarni topish platformasi.">
+Платформа поиска мастеров в Охангароне.
+</p>
+<p>© 2026 USTATOP</p>
+</footer>
+
+<script>
+const langButton=document.getElementById("lang");
+let language="ru";
+
+langButton.addEventListener("click",()=>{
+language=language==="ru"?"uz":"ru";
+document.documentElement.lang=language;
+document.querySelectorAll("[data-ru]").forEach(element=>{
+element.innerHTML=element.dataset[language];
+});
+langButton.textContent=language==="ru"?"UZ":"RU";
+});
+</script>
+
+</body>
+</html>
