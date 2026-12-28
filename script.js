@@ -3,8 +3,8 @@
 
 /* =====================================
    USTATOP — OHANGARAN
-   VERSION 1.3
-   SUPABASE REAL MASTERS + EMAIL
+   VERSION 1.4
+   MASTER DETAILS MODAL
 ===================================== */
 
 document.addEventListener("DOMContentLoaded", async () => {
@@ -46,6 +46,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     ===================================== */
 
     function showToast(message) {
+
         if (!toast) {
             alert(message);
             return;
@@ -62,14 +63,308 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
     /* =====================================
-       CATEGORY NORMALIZATION
+       NORMALIZE
     ===================================== */
 
     function normalize(value) {
-        return String(value || "")
-            .trim()
-            .toLowerCase();
+        return String(value || "").trim().toLowerCase();
     }
+
+    /* =====================================
+       MODAL STYLES
+    ===================================== */
+
+    function createDetailsModal() {
+
+        if (document.getElementById("ustaDetailsModal")) {
+            return;
+        }
+
+        const modal = document.createElement("div");
+
+        modal.id = "ustaDetailsModal";
+
+        modal.style.cssText = `
+            position:fixed;
+            inset:0;
+            z-index:10000;
+            display:none;
+            align-items:center;
+            justify-content:center;
+            padding:18px;
+            background:rgba(3,10,22,.88);
+            overflow-y:auto;
+            backdrop-filter:blur(7px);
+        `;
+
+        modal.innerHTML = `
+            <div id="ustaDetailsContent" style="
+                width:100%;
+                max-width:500px;
+                box-sizing:border-box;
+                background:#101d31;
+                border:1px solid #263d5d;
+                border-radius:20px;
+                padding:26px;
+                color:#e8f1ff;
+                position:relative;
+                margin:auto;
+                box-shadow:0 20px 70px rgba(0,0,0,.5);
+            ">
+
+                <button id="ustaDetailsClose"
+                    type="button"
+                    aria-label="Закрыть"
+                    style="
+                        position:absolute;
+                        top:13px;
+                        right:16px;
+                        border:0;
+                        background:transparent;
+                        color:#fff;
+                        font-size:28px;
+                        cursor:pointer;
+                    ">×</button>
+
+                <div id="ustaDetailsAvatar" style="
+                    width:68px;
+                    height:68px;
+                    display:flex;
+                    align-items:center;
+                    justify-content:center;
+                    border-radius:18px;
+                    background:linear-gradient(135deg,#3986ff,#16b9df);
+                    color:white;
+                    font-size:29px;
+                    font-weight:800;
+                    margin-bottom:16px;
+                ">М</div>
+
+                <div style="
+                    color:#42c99a;
+                    font-size:12px;
+                    margin-bottom:8px;
+                ">✓ ПРОВЕРЕННЫЙ МАСТЕР</div>
+
+                <h2 id="ustaDetailsName" style="
+                    margin:0 35px 12px 0;
+                    font-size:23px;
+                    overflow-wrap:anywhere;
+                "></h2>
+
+                <div id="ustaDetailsCategory" style="
+                    display:inline-block;
+                    padding:7px 13px;
+                    border-radius:20px;
+                    background:rgba(57,134,255,.13);
+                    color:#69aaff;
+                    font-size:13px;
+                    margin-bottom:18px;
+                "></div>
+
+                <div style="
+                    display:grid;
+                    grid-template-columns:1fr 1fr;
+                    gap:12px;
+                    margin-bottom:20px;
+                ">
+
+                    <div style="
+                        background:#0b1729;
+                        border:1px solid #24364f;
+                        border-radius:12px;
+                        padding:13px;
+                    ">
+                        <div style="color:#91a8c4;font-size:12px;">
+                            Город
+                        </div>
+                        <div id="ustaDetailsCity"
+                            style="margin-top:7px;font-weight:700;">
+                        </div>
+                    </div>
+
+                    <div style="
+                        background:#0b1729;
+                        border:1px solid #24364f;
+                        border-radius:12px;
+                        padding:13px;
+                    ">
+                        <div style="color:#91a8c4;font-size:12px;">
+                            Опыт работы
+                        </div>
+                        <div id="ustaDetailsExperience"
+                            style="margin-top:7px;font-weight:700;">
+                        </div>
+                    </div>
+
+                </div>
+
+                <h3 style="
+                    font-size:15px;
+                    margin-bottom:9px;
+                ">О мастере</h3>
+
+                <p id="ustaDetailsDescription" style="
+                    color:#aabbd1;
+                    font-size:14px;
+                    line-height:1.7;
+                    overflow-wrap:anywhere;
+                    white-space:pre-wrap;
+                    margin:0 0 20px;
+                "></p>
+
+                <div id="ustaDetailsContactArea"></div>
+
+            </div>
+        `;
+
+        document.body.appendChild(modal);
+
+        document.getElementById("ustaDetailsClose")
+            .addEventListener("click", closeDetailsModal);
+
+        modal.addEventListener("click", event => {
+            if (event.target === modal) {
+                closeDetailsModal();
+            }
+        });
+
+    }
+
+    /* =====================================
+       OPEN MASTER DETAILS
+    ===================================== */
+
+    function openDetailsModal(master) {
+
+        createDetailsModal();
+
+        const modal =
+            document.getElementById("ustaDetailsModal");
+
+        document.getElementById("ustaDetailsAvatar")
+            .textContent =
+                String(master.full_name || "М")
+                    .trim()
+                    .charAt(0)
+                    .toUpperCase();
+
+        document.getElementById("ustaDetailsName")
+            .textContent =
+                master.full_name || "Мастер";
+
+        document.getElementById("ustaDetailsCategory")
+            .textContent =
+                master.category || "Услуги";
+
+        document.getElementById("ustaDetailsCity")
+            .textContent =
+                master.city || "Ахангаран";
+
+        document.getElementById("ustaDetailsExperience")
+            .textContent =
+                (Number(master.experience) || 0) + " лет";
+
+        document.getElementById("ustaDetailsDescription")
+            .textContent =
+                master.description || "Описание пока не добавлено.";
+
+        const contactArea =
+            document.getElementById("ustaDetailsContactArea");
+
+        contactArea.replaceChildren();
+
+        const phone = String(master.phone || "").trim();
+
+        if (phone) {
+
+            const phoneLabel = document.createElement("p");
+
+            phoneLabel.textContent = "Телефон мастера";
+
+            phoneLabel.style.cssText = `
+                color:#91a8c4;
+                font-size:13px;
+                margin-bottom:8px;
+            `;
+
+            const phoneText = document.createElement("div");
+
+            phoneText.textContent = phone;
+
+            phoneText.style.cssText = `
+                font-size:17px;
+                font-weight:700;
+                margin-bottom:14px;
+                overflow-wrap:anywhere;
+            `;
+
+            const callButton = document.createElement("a");
+
+            callButton.textContent = "Позвонить мастеру";
+
+            callButton.href =
+                "tel:" + phone.replace(/[^\d+]/g, "");
+
+            callButton.style.cssText = `
+                display:block;
+                box-sizing:border-box;
+                width:100%;
+                padding:14px;
+                text-align:center;
+                text-decoration:none;
+                border-radius:10px;
+                background:#16865d;
+                color:white;
+                font-weight:700;
+            `;
+
+            contactArea.append(
+                phoneLabel,
+                phoneText,
+                callButton
+            );
+
+        } else {
+
+            const noPhone = document.createElement("p");
+
+            noPhone.textContent =
+                "Номер телефона пока не опубликован.";
+
+            noPhone.style.color = "#aabbd1";
+
+            contactArea.appendChild(noPhone);
+        }
+
+        modal.style.display = "flex";
+
+        document.body.style.overflow = "hidden";
+    }
+
+    /* =====================================
+       CLOSE MASTER DETAILS
+    ===================================== */
+
+    function closeDetailsModal() {
+
+        const modal =
+            document.getElementById("ustaDetailsModal");
+
+        if (modal) {
+            modal.style.display = "none";
+        }
+
+        document.body.style.overflow = "";
+    }
+
+    document.addEventListener("keydown", event => {
+
+        if (event.key === "Escape") {
+            closeDetailsModal();
+        }
+
+    });
 
     /* =====================================
        CREATE MASTER CARD
@@ -98,10 +393,11 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         const avatar = document.createElement("div");
 
-        avatar.textContent = String(master.full_name || "М")
-            .trim()
-            .charAt(0)
-            .toUpperCase();
+        avatar.textContent =
+            String(master.full_name || "М")
+                .trim()
+                .charAt(0)
+                .toUpperCase();
 
         avatar.style.cssText = `
             width:48px;
@@ -120,6 +416,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         const nameBlock = document.createElement("div");
 
         const name = document.createElement("h3");
+
         name.textContent = master.full_name || "Мастер";
 
         name.style.cssText = `
@@ -137,6 +434,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         `;
 
         nameBlock.append(name, verified);
+
         header.append(avatar, nameBlock);
 
         const category = document.createElement("div");
@@ -177,12 +475,14 @@ document.addEventListener("DOMContentLoaded", async () => {
         `;
 
         const city = document.createElement("span");
-        city.textContent = "📍 " + (master.city || "Ахангаран");
+
+        city.textContent =
+            "📍 " + (master.city || "Ахангаран");
 
         const experience = document.createElement("span");
 
         experience.textContent =
-            "Опыт: " + (master.experience || 0) + " лет";
+            "Опыт: " + (Number(master.experience) || 0) + " лет";
 
         details.append(city, experience);
 
@@ -202,9 +502,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         `;
 
         contactButton.addEventListener("click", () => {
-            showToast(
-                "Информация для связи с мастером появится после подтверждения публикации контактов."
-            );
+            openDetailsModal(master);
         });
 
         card.append(
@@ -268,7 +566,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
     /* =====================================
-       LOAD REAL MASTERS FROM SUPABASE
+       LOAD REAL MASTERS
     ===================================== */
 
     async function loadMasters() {
@@ -276,10 +574,12 @@ document.addEventListener("DOMContentLoaded", async () => {
         if (!masterGrid) return;
 
         if (!client) {
+
             masterGrid.textContent =
                 "Не удалось подключить базу данных.";
 
             showToast("Supabase не подключён.");
+
             return;
         }
 
@@ -349,10 +649,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             });
     }
 
-    searchBtn?.addEventListener(
-        "click",
-        performSearch
-    );
+    searchBtn?.addEventListener("click", performSearch);
 
     searchInput?.addEventListener("keydown", event => {
 
@@ -362,9 +659,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     });
 
-    searchInput?.addEventListener("input", () => {
-        filterMasters();
-    });
+    searchInput?.addEventListener("input", filterMasters);
 
     /* =====================================
        CATEGORY BUTTONS
@@ -642,10 +937,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         document.body.appendChild(modal);
 
         document.getElementById("ustaCloseModal")
-            .addEventListener(
-                "click",
-                closeRegistrationModal
-            );
+            .addEventListener("click", closeRegistrationModal);
 
         modal.addEventListener("click", event => {
 
@@ -656,15 +948,12 @@ document.addEventListener("DOMContentLoaded", async () => {
         });
 
         document.getElementById("ustaRegistrationForm")
-            .addEventListener(
-                "submit",
-                submitRegistration
-            );
+            .addEventListener("submit", submitRegistration);
 
     }
 
     /* =====================================
-       OPEN / CLOSE MODAL
+       OPEN / CLOSE REGISTRATION
     ===================================== */
 
     function openRegistrationModal() {
@@ -677,7 +966,6 @@ document.addEventListener("DOMContentLoaded", async () => {
         modal.style.display = "flex";
 
         document.body.style.overflow = "hidden";
-
     }
 
     function closeRegistrationModal() {
@@ -690,7 +978,6 @@ document.addEventListener("DOMContentLoaded", async () => {
         }
 
         document.body.style.overflow = "";
-
     }
 
     /* =====================================
@@ -743,18 +1030,12 @@ document.addEventListener("DOMContentLoaded", async () => {
             formData.get("adult_confirmation") === "on";
 
         if (!adultConfirmed) {
-
-            message.textContent =
-                "Подтверди возраст и согласие.";
-
+            message.textContent = "Подтверди возраст и согласие.";
             return;
         }
 
         if (!categories.includes(category)) {
-
-            message.textContent =
-                "Выбери правильную категорию.";
-
+            message.textContent = "Выбери правильную категорию.";
             return;
         }
 
@@ -762,10 +1043,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
         if (!emailPattern.test(email)) {
-
-            message.textContent =
-                "Введи правильный Email.";
-
+            message.textContent = "Введи правильный Email.";
             return;
         }
 
@@ -777,10 +1055,8 @@ document.addEventListener("DOMContentLoaded", async () => {
             experience < 0 ||
             experience > 60
         ) {
-
             message.textContent =
                 "Проверь правильность заполнения полей.";
-
             return;
         }
 
@@ -790,10 +1066,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             phoneDigits.length < 9 ||
             phoneDigits.length > 15
         ) {
-
-            message.textContent =
-                "Проверь номер телефона.";
-
+            message.textContent = "Проверь номер телефона.";
             return;
         }
 
@@ -820,9 +1093,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                 .from("master_applications")
                 .insert([application]);
 
-            if (error) {
-                throw error;
-            }
+            if (error) throw error;
 
             message.textContent =
                 "Заявка успешно отправлена! Она ожидает проверки.";
@@ -856,9 +1127,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
             submitButton.disabled = false;
             submitButton.textContent = "Повторить отправку";
-
         }
-
     }
 
     /* =====================================
@@ -883,7 +1152,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     );
 
     /* =====================================
-       LANGUAGE BUTTON
+       LANGUAGE
     ===================================== */
 
     languageBtn?.addEventListener("click", () => {
@@ -930,7 +1199,6 @@ document.addEventListener("DOMContentLoaded", async () => {
             });
 
         });
-
     }
 
     /* =====================================
@@ -938,7 +1206,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     ===================================== */
 
     console.log(
-        "%c USTATOP v1.3 ",
+        "%c USTATOP v1.4 ",
         "background:#3986ff;color:white;font-size:16px;font-weight:bold;padding:8px;"
     );
 
