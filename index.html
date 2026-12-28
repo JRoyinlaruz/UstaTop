@@ -6,9 +6,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#0b1424">
     <meta name="description" content="USTATOP — поиск специалистов и мастеров в Ахангаране.">
+
     <title>USTATOP — Найди своего мастера</title>
+
+    <!-- Favicon fix -->
+    <link rel="icon" href="data:,">
+
+    <!-- Main stylesheet -->
     <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
 
     <header class="header">
@@ -37,6 +44,7 @@
 
     <main>
 
+        <!-- HERO -->
         <section class="hero" id="home">
             <div class="container hero-layout">
 
@@ -119,6 +127,7 @@
             </div>
         </section>
 
+        <!-- CATEGORIES -->
         <section class="section categories-section" id="categories">
             <div class="container">
 
@@ -181,6 +190,7 @@
             </div>
         </section>
 
+        <!-- MASTERS -->
         <section class="section masters-section" id="masters">
             <div class="container">
 
@@ -190,6 +200,7 @@
                         <h2>Каталог специалистов</h2>
                         <p>Здесь будут размещаться анкеты мастеров Ахангарана.</p>
                     </div>
+
                     <span class="section-number">02 / 04</span>
                 </div>
 
@@ -205,12 +216,14 @@
 
                     <article class="master-card" data-category="Электрика">
                         <div class="master-avatar">⚡</div>
+
                         <div class="master-info">
                             <span class="master-category">ЭЛЕКТРИКА</span>
                             <h3>Демонстрационный профиль</h3>
                             <p>📍 Ахангаран</p>
                             <span class="demo-status">Пример карточки</span>
                         </div>
+
                         <button class="master-details-btn" data-contact="demo">
                             Подробнее ↗
                         </button>
@@ -218,12 +231,14 @@
 
                     <article class="master-card" data-category="Сантехника">
                         <div class="master-avatar">🔧</div>
+
                         <div class="master-info">
                             <span class="master-category">САНТЕХНИКА</span>
                             <h3>Демонстрационный профиль</h3>
                             <p>📍 Ахангаран</p>
                             <span class="demo-status">Пример карточки</span>
                         </div>
+
                         <button class="master-details-btn" data-contact="demo">
                             Подробнее ↗
                         </button>
@@ -231,12 +246,14 @@
 
                     <article class="master-card" data-category="Ремонт">
                         <div class="master-avatar">🏠</div>
+
                         <div class="master-info">
                             <span class="master-category">РЕМОНТ</span>
                             <h3>Демонстрационный профиль</h3>
                             <p>📍 Ахангаран</p>
                             <span class="demo-status">Пример карточки</span>
                         </div>
+
                         <button class="master-details-btn" data-contact="demo">
                             Подробнее ↗
                         </button>
@@ -258,8 +275,10 @@
             </div>
         </section>
 
+        <!-- ABOUT -->
         <section class="about-section" id="about">
             <div class="container about-content">
+
                 <div>
                     <span class="section-label">НАША ИДЕЯ</span>
                     <h2>Хороший мастер<br>всегда рядом.</h2>
@@ -271,14 +290,18 @@
                     Мы стремимся объединить жителей и местных
                     мастеров на одной платформе.
                 </p>
+
             </div>
         </section>
 
+        <!-- JOIN -->
         <section class="join-section">
             <div class="container join-content">
+
                 <div>
                     <span class="section-label">СООБЩЕСТВО USTATOP</span>
                     <h2>Ты мастер? Присоединяйся!</h2>
+
                     <p>
                         В будущем здесь можно будет зарегистрировать
                         свой профиль и принимать заявки.
@@ -288,13 +311,16 @@
                 <button id="joinBtn">
                     Стать мастером ↗
                 </button>
+
             </div>
         </section>
 
     </main>
 
+    <!-- FOOTER -->
     <footer class="footer">
         <div class="container footer-content">
+
             <a href="#" class="logo">
                 USTA<span>TOP</span>
                 <small>OHANGARAN</small>
@@ -303,13 +329,20 @@
             <p>© 2027 USTATOP. Все права защищены.</p>
 
             <span>MADE FOR OHANGARAN</span>
+
         </div>
     </footer>
 
     <div class="toast" id="toast"></div>
 
+    <!-- SUPABASE LIBRARY -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="supabase.js"></script>
-<script src="script.js"></script>
+
+    <!-- SUPABASE CONFIGURATION -->
+    <script src="supabase.js"></script>
+
+    <!-- MAIN JAVASCRIPT -->
+    <script src="script.js"></script>
+
 </body>
 </html>
