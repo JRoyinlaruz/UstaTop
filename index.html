@@ -1,2 +1,313 @@
-# UstaTop
-USTATOP — Local Services Marketplace for Ohangaron, Uzbekistan
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0b1424">
+    <meta name="description" content="USTATOP — поиск специалистов и мастеров в Ахангаране.">
+    <title>USTATOP — Найди своего мастера</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header class="header">
+        <div class="container nav-wrapper">
+
+            <a href="#" class="logo">
+                USTA<span>TOP</span>
+                <small>OHANGARAN</small>
+            </a>
+
+            <nav class="nav" id="mainNav">
+                <a href="#home">Главная</a>
+                <a href="#categories">Категории</a>
+                <a href="#masters">Мастера</a>
+                <a href="#about">О проекте</a>
+            </nav>
+
+            <div class="header-actions">
+                <button class="language-btn" id="languageBtn">RU</button>
+                <button class="login-btn" id="loginBtn">Войти</button>
+                <button class="menu-btn" id="menuBtn">☰</button>
+            </div>
+
+        </div>
+    </header>
+
+    <main>
+
+        <section class="hero" id="home">
+            <div class="container hero-layout">
+
+                <div class="hero-content">
+
+                    <div class="location-badge">
+                        <span class="location-dot"></span>
+                        Ташкентская область · Ахангаран
+                    </div>
+
+                    <h1>
+                        Найди своего<br>
+                        <span>мастера.</span>
+                    </h1>
+
+                    <p class="hero-description">
+                        Все необходимые услуги в одном месте.
+                        Находи специалистов своего города
+                        и связывайся с ними напрямую.
+                    </p>
+
+                    <div class="search-panel">
+                        <div class="search-icon">⌕</div>
+
+                        <input
+                            type="text"
+                            id="searchInput"
+                            placeholder="Например: электрик, сантехник..."
+                            autocomplete="off"
+                        >
+
+                        <button id="searchBtn">
+                            Найти мастера
+                        </button>
+                    </div>
+
+                    <div class="hero-features">
+                        <span>✓ Удобный поиск</span>
+                        <span>✓ Местные специалисты</span>
+                    </div>
+
+                </div>
+
+                <div class="hero-art">
+
+                    <div class="art-glow"></div>
+
+                    <div class="floating-card card-top">
+                        <span>⚡</span>
+                        <div>
+                            <strong>Электрика</strong>
+                            <small>Услуги специалистов</small>
+                        </div>
+                    </div>
+
+                    <div class="main-art-card">
+                        <div class="art-circle">
+                            <span>🔧</span>
+                        </div>
+
+                        <div class="art-card-text">
+                            <span>USTATOP SERVICES</span>
+                            <h2>Мастер рядом</h2>
+                            <p>Твой город. Твои специалисты.</p>
+                        </div>
+
+                        <div class="art-decoration"></div>
+                    </div>
+
+                    <div class="floating-card card-bottom">
+                        <span>🏠</span>
+                        <div>
+                            <strong>Услуги для дома</strong>
+                            <small>Всё для твоего комфорта</small>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+        </section>
+
+        <section class="section categories-section" id="categories">
+            <div class="container">
+
+                <div class="section-header">
+                    <div>
+                        <span class="section-label">НАПРАВЛЕНИЯ</span>
+                        <h2>Популярные категории</h2>
+                        <p>Выбери услугу, которая тебе нужна.</p>
+                    </div>
+
+                    <span class="section-number">01 / 04</span>
+                </div>
+
+                <div class="category-grid">
+
+                    <button class="category-card" data-category="Электрика">
+                        <div class="category-icon icon-blue">⚡</div>
+                        <h3>Электрика</h3>
+                        <p>Монтаж и ремонт</p>
+                        <span class="category-arrow">↗</span>
+                    </button>
+
+                    <button class="category-card" data-category="Сантехника">
+                        <div class="category-icon icon-cyan">🔧</div>
+                        <h3>Сантехника</h3>
+                        <p>Трубы и оборудование</p>
+                        <span class="category-arrow">↗</span>
+                    </button>
+
+                    <button class="category-card" data-category="Ремонт">
+                        <div class="category-icon icon-orange">🏠</div>
+                        <h3>Ремонт</h3>
+                        <p>Отделка помещений</p>
+                        <span class="category-arrow">↗</span>
+                    </button>
+
+                    <button class="category-card" data-category="Строительство">
+                        <div class="category-icon icon-purple">🧱</div>
+                        <h3>Строительство</h3>
+                        <p>Строительные работы</p>
+                        <span class="category-arrow">↗</span>
+                    </button>
+
+                    <button class="category-card" data-category="Авто">
+                        <div class="category-icon icon-green">🚗</div>
+                        <h3>Автоуслуги</h3>
+                        <p>Автомастерские</p>
+                        <span class="category-arrow">↗</span>
+                    </button>
+
+                    <button class="category-card" data-category="Уборка">
+                        <div class="category-icon icon-pink">🧹</div>
+                        <h3>Уборка</h3>
+                        <p>Услуги для дома</p>
+                        <span class="category-arrow">↗</span>
+                    </button>
+
+                </div>
+
+            </div>
+        </section>
+
+        <section class="section masters-section" id="masters">
+            <div class="container">
+
+                <div class="section-header">
+                    <div>
+                        <span class="section-label">USTATOP DIRECTORY</span>
+                        <h2>Каталог специалистов</h2>
+                        <p>Здесь будут размещаться анкеты мастеров Ахангарана.</p>
+                    </div>
+                    <span class="section-number">02 / 04</span>
+                </div>
+
+                <div class="master-toolbar">
+                    <span id="resultsCount">Демонстрационные профили</span>
+
+                    <button id="resetSearch">
+                        Сбросить фильтр
+                    </button>
+                </div>
+
+                <div class="master-grid" id="masterGrid">
+
+                    <article class="master-card" data-category="Электрика">
+                        <div class="master-avatar">⚡</div>
+                        <div class="master-info">
+                            <span class="master-category">ЭЛЕКТРИКА</span>
+                            <h3>Демонстрационный профиль</h3>
+                            <p>📍 Ахангаран</p>
+                            <span class="demo-status">Пример карточки</span>
+                        </div>
+                        <button class="master-details-btn" data-contact="demo">
+                            Подробнее ↗
+                        </button>
+                    </article>
+
+                    <article class="master-card" data-category="Сантехника">
+                        <div class="master-avatar">🔧</div>
+                        <div class="master-info">
+                            <span class="master-category">САНТЕХНИКА</span>
+                            <h3>Демонстрационный профиль</h3>
+                            <p>📍 Ахангаран</p>
+                            <span class="demo-status">Пример карточки</span>
+                        </div>
+                        <button class="master-details-btn" data-contact="demo">
+                            Подробнее ↗
+                        </button>
+                    </article>
+
+                    <article class="master-card" data-category="Ремонт">
+                        <div class="master-avatar">🏠</div>
+                        <div class="master-info">
+                            <span class="master-category">РЕМОНТ</span>
+                            <h3>Демонстрационный профиль</h3>
+                            <p>📍 Ахангаран</p>
+                            <span class="demo-status">Пример карточки</span>
+                        </div>
+                        <button class="master-details-btn" data-contact="demo">
+                            Подробнее ↗
+                        </button>
+                    </article>
+
+                </div>
+
+                <div class="empty-state" id="emptyState" hidden>
+                    <span>⌕</span>
+                    <h3>Ничего не найдено</h3>
+                    <p>Попробуй изменить поисковый запрос.</p>
+                </div>
+
+                <p class="catalog-disclaimer">
+                    Внимание: сейчас это демонстрационные профили,
+                    а не реальные зарегистрированные специалисты.
+                </p>
+
+            </div>
+        </section>
+
+        <section class="about-section" id="about">
+            <div class="container about-content">
+                <div>
+                    <span class="section-label">НАША ИДЕЯ</span>
+                    <h2>Хороший мастер<br>всегда рядом.</h2>
+                </div>
+
+                <p>
+                    USTATOP — проект, созданный для удобного
+                    поиска специалистов и услуг в Ахангаране.
+                    Мы стремимся объединить жителей и местных
+                    мастеров на одной платформе.
+                </p>
+            </div>
+        </section>
+
+        <section class="join-section">
+            <div class="container join-content">
+                <div>
+                    <span class="section-label">СООБЩЕСТВО USTATOP</span>
+                    <h2>Ты мастер? Присоединяйся!</h2>
+                    <p>
+                        В будущем здесь можно будет зарегистрировать
+                        свой профиль и принимать заявки.
+                    </p>
+                </div>
+
+                <button id="joinBtn">
+                    Стать мастером ↗
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="footer">
+        <div class="container footer-content">
+            <a href="#" class="logo">
+                USTA<span>TOP</span>
+                <small>OHANGARAN</small>
+            </a>
+
+            <p>© 2027 USTATOP. Все права защищены.</p>
+
+            <span>MADE FOR OHANGARAN</span>
+        </div>
+    </footer>
+
+    <div class="toast" id="toast"></div>
+
+    <script src="script.js"></script>
+</body>
+</html>
